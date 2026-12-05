@@ -1,11 +1,11 @@
-# Gameathon project: LAST SEEN (ChatGPT App game)
+# Gameathon project: #wifedat? (ChatGPT App game)
 
 Team project, 4-hour deadline. Several people/agents work on this repo at once.
 **Pull `main` before you start. Make small commits. Don't rewrite files you weren't asked to touch.**
 
 ## What it is
 A horror-comedy dating app that runs as a widget inside ChatGPT (OpenAI Apps SDK: MCP server + HTML widget).
-Swipe → text (3 questions) → meet in person → Kiss her or Leave. Some matches are human, some are monsters pretending.
+Swipe → text (3 questions) → meet in person → the date ENDS IN A FORCED KISS (cinematic). Leave earlier = −1 life. Some matches are human, some are monsters pretending.
 Kiss a human = happily ever after (win). Kiss a monster = eaten (run over, even at full lives).
 ChatGPT's role: it plays the date LIVE when the player types their own message (character sheets in `widget/dates.js`),
 and reacts in the chat when a run ends (creepy in-character text after being eaten, wedding toast after a win).
@@ -21,12 +21,13 @@ and reacts in the chat when a run ends (creepy in-character text after being eat
 ## Files
 | File | What |
 |---|---|
-| `widget/dates.js` | ALL content: 6 dates, profiles, texts, follow-ups, meet scenes, clues, endings, AI character sheets |
+| `widget/photos.js` | the team's 8 hand-drawn character cards (base64 JPEG, originals in `art/`) |
+| `widget/dates.js` | ALL content: 8 dates (4 human, 4 monster), face coords for the kiss cinematic, profiles, texts, follow-ups, meet scenes, clues, endings, AI character sheets |
 | `widget/game.js` | engine: stages, lives, swipe, voice notes, scares, endings (`window.LastSeen` = test hook) |
 | `widget/index.html`, `style.css` | app shell + phone-screen UI styling |
-| `widget/scene.js`, `scene.css` | pure-CSS 3D presentation: phone in hand (stage 1), room cutscene with 3D character (desk → "Yes! No way!" → bed), thumb-typing view (stage 2), dreamy cafe with 3D table (stage 3). Modes via `body[data-mode]` |
+| `widget/scene.js`, `scene.css` | pure-CSS 3D presentation: phone in hand (stage 1), room cutscene with 3D character (desk → "Yes! No way!" → bed), thumb-typing view (stage 2), dreamy cafe with 3D table (stage 3), and the kiss cinematic (`Scene.kiss`: sudden monster jumpscare + newspaper, or slow human glow + trophy + sunset). Modes via `body[data-mode]` |
 | `widget/bridge.js` | the ONLY file that talks to ChatGPT (`window.openai`) or the network |
-| `lib/mcp.js` | zero-dependency MCP server: tools `start_game`, `date_reply`, `record_ending`; widget resource `ui://widget/last-seen.html` |
+| `lib/mcp.js` | zero-dependency MCP server: tools `start_game`, `date_reply`, `record_ending`; widget resource `ui://widget/last-seen.html` (internal name kept) |
 | `lib/ai.js` | live date replies via OpenAI API (`OPENAI_API_KEY` env var, model `OPENAI_MODEL`, default gpt-4.1-mini), scripted fallback |
 | `api/*.js` | Vercel entry points: `/mcp`, `/api/chat`, `/` (play in browser) |
 | `dev-server.js` | local: `node dev-server.js` → http://localhost:3000 (`?fast=1` skips delays) |

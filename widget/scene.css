@@ -138,3 +138,91 @@ body[data-mode="meet"] #phone { inset: 0; border-radius: 22px !important; backgr
 
 body[data-mode="meet"][data-stage="decide"] #rig { top: 10px; height: 700px; }
 body[data-mode="meet"][data-stage="decide"] #phone { background: #0b090d !important; }
+
+/* ───────────── kiss cinematic ───────────── */
+#kiss { position: absolute; inset: 0; z-index: 80; overflow: hidden; background: #000; }
+#kiss .kcam { position: absolute; inset: 0; transition: transform 2.7s cubic-bezier(.45,0,.75,1), filter .3s; }
+#kiss .kimg { position: absolute; max-width: none; filter: saturate(1.05); transition: filter .15s; }
+#kiss.approach .kcam { transform: scale(1.6) rotate(-3deg); filter: blur(.4px); }
+#kiss .kvig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 35%, rgba(255,120,170,.35) 70%, rgba(60,0,30,.85) 100%); opacity: 0; transition: opacity 2s; }
+#kiss.approach .kvig { opacity: 1; }
+#kiss.freeze .kcam { transition: none; }
+#kiss.freeze:not(.glow) .kimg { filter: grayscale(.85) contrast(1.6) brightness(.8); }
+#kiss .kmon { position: absolute; inset: 0; opacity: 0; }
+#kiss.monster .kmon { opacity: 1; }
+#kiss.monster .kimg { filter: grayscale(1) contrast(2.2) brightness(.45) sepia(.6) hue-rotate(-40deg) saturate(3) !important; }
+#kiss.monster .kcam { animation: kshake .06s linear infinite; }
+#kiss .keye { position: absolute; width: 34px; height: 22px; margin: -11px 0 0 -17px; border-radius: 50%; background: radial-gradient(#fff 0 12%, #ff1a1a 30%, #b00000 60%, transparent 72%); box-shadow: 0 0 30px 12px rgba(255,0,0,.75); }
+#kiss .kmaw { position: absolute; width: 190px; height: 170px; transform-origin: 50% 20%; transform: scaleY(.15); }
+#kiss.monster .kmaw { transform: scaleY(1.15); transition: transform .12s cubic-bezier(.2,2,.4,1); }
+#kiss .kvein { position: absolute; width: 3px; background: #2a0006; opacity: .8; }
+#kiss .v1 { left: 40%; top: 20%; height: 25%; transform: rotate(18deg); } #kiss .v2 { left: 62%; top: 15%; height: 30%; transform: rotate(-22deg); } #kiss .v3 { left: 50%; top: 58%; height: 22%; transform: rotate(8deg); }
+#kiss.lunge .kcam { transition: transform .26s cubic-bezier(.6,0,1,.6) !important; transform: scale(9) !important; animation: none; }
+#kiss .kred { position: absolute; inset: 0; background: #c00010; opacity: 0; pointer-events: none; }
+#kiss.lunge .kred { animation: kred .3s; }
+#kiss .kblack { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+#kiss.black .kblack { opacity: 1; } #kiss.black .kcam, #kiss.black .kvig { display: none; }
+@keyframes kshake { 0% { translate: 0 0; } 25% { translate: -9px 5px; } 50% { translate: 7px -6px; } 75% { translate: -5px -7px; } 100% { translate: 0 0; } }
+@keyframes kred { 0% { opacity: 0; } 30% { opacity: .9; } 100% { opacity: .2; } }
+/* human glow */
+#kiss .kwhite { position: absolute; left: 50%; top: 46%; width: 60px; height: 60px; margin: -30px; border-radius: 50%; background: radial-gradient(#fff, #fff 40%, rgba(255,248,220,.6) 70%, transparent); transform: scale(0); opacity: 0; pointer-events: none; }
+#kiss.glow .kwhite { transition: transform 2.2s cubic-bezier(.2,.7,.3,1), opacity .4s; transform: scale(26); opacity: 1; }
+#kiss .kspark { position: absolute; inset: 0; pointer-events: none; }
+#kiss .kspark i { position: absolute; color: #ffd76a; text-shadow: 0 0 10px #fff; font-style: normal; opacity: 0; animation: twk 1.6s ease-in-out infinite; }
+@keyframes twk { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: 1; transform: scale(1.2) rotate(40deg); } }
+/* final cards */
+#kiss .kfinal { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .8s; text-align: center; }
+#kiss .kfinal.show { opacity: 1; }
+#kiss .kfinal.light { background: radial-gradient(circle, #fffdf3, #ffe7a8 85%); }
+#kiss .instinct { font-family: Georgia, "Times New Roman", serif; color: #ff2b3a; font-size: 24px; letter-spacing: 2px; line-height: 1.4; padding: 30px; animation: slowin 2.4s ease-out; text-shadow: 0 0 20px rgba(255,0,0,.5); }
+@keyframes slowin { from { opacity: 0; letter-spacing: 8px; filter: blur(6px); } to { opacity: 1; letter-spacing: 2px; filter: none; } }
+#kiss .paper { width: 340px; background: #efe8d6; color: #1a1a1a; padding: 16px 16px 20px; font-family: Georgia, serif; box-shadow: 0 20px 60px rgba(0,0,0,.8); animation: spin-in .9s cubic-bezier(.2,.8,.2,1); filter: sepia(.25); }
+@keyframes spin-in { from { transform: rotate(-720deg) scale(.05); } to { transform: rotate(-3deg) scale(1); } }
+#kiss .paper .mast { font-size: 28px; font-weight: 900; letter-spacing: 1px; border-bottom: 3px double #222; padding-bottom: 4px; font-family: "Times New Roman", serif; }
+#kiss .paper .date { font-size: 9px; letter-spacing: 1px; border-bottom: 1px solid #222; padding: 3px 0; margin-bottom: 8px; }
+#kiss .paper h1 { font-size: 25px; line-height: 1.05; margin-bottom: 10px; font-family: "Times New Roman", serif; }
+#kiss .paper .cols { display: flex; gap: 10px; text-align: left; }
+#kiss .paper .cols img { width: 92px; height: 138px; object-fit: cover; object-position: top; filter: grayscale(1) contrast(1.2); border: 1px solid #333; flex: none; }
+#kiss .paper .cols p { font-size: 11px; line-height: 1.4; }
+#kiss .paper .lines i { display: block; height: 5px; background: #c9c1ad; margin-top: 7px; } #kiss .paper .lines i:nth-child(2n) { width: 82%; }
+#kiss .victory { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; }
+#kiss .victory h1 { font-size: 34px; font-weight: 900; letter-spacing: 1px; background: linear-gradient(180deg, #fff3a0, #e0a100 60%, #a86a00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #7a4a00); animation: popin .6s cubic-bezier(.2,2,.4,1); }
+#kiss .victory h2 { font-size: 16px; color: #e0306a; font-weight: 900; letter-spacing: .5px; animation: popin .6s .25s both cubic-bezier(.2,2,.4,1); }
+#kiss .victory .trophy { width: 130px; height: 150px; margin: 8px 0; animation: trophy 1.2s .4s both cubic-bezier(.2,1.6,.4,1), float2 2.4s 1.6s ease-in-out infinite; filter: drop-shadow(0 0 24px rgba(255,200,0,.8)); }
+#kiss .victory .sub { font-size: 17px; font-style: italic; color: #6b4a12; font-family: Georgia, serif; animation: slowin 1.6s 1s both; }
+@keyframes popin { from { transform: scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes trophy { from { transform: translateY(160px) scale(.3) rotate(-30deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes float2 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+#kiss .confetti { position: absolute; inset: -200px -60px; pointer-events: none; }
+#kiss .confetti i { position: absolute; top: 0; width: 8px; height: 14px; animation: fall 2.6s linear infinite; }
+@keyframes fall { from { transform: translateY(-20px) rotate(0); } to { transform: translateY(720px) rotate(720deg); } }
+#kiss .sunsetwrap { background: linear-gradient(180deg, #2b1c4a 0%, #8a3d73 35%, #f0745a 65%, #ffcf7a 82%); }
+#kiss .sunset { position: absolute; inset: 0; overflow: hidden; }
+#kiss .sun { position: absolute; left: 50%; top: 52%; width: 170px; height: 170px; margin-left: -85px; border-radius: 50%; background: radial-gradient(#fff3c4, #ffb347 70%); box-shadow: 0 0 80px 30px rgba(255,180,80,.6); animation: sink 6s linear forwards; }
+@keyframes sink { to { transform: translateY(70px); } }
+#kiss .hill { position: absolute; left: -10%; right: -10%; border-radius: 50% 50% 0 0; }
+#kiss .h1 { bottom: 0; height: 200px; background: #3a1d3e; } #kiss .h2 { bottom: -40px; height: 170px; background: #1f0f24; left: -30%; right: 20%; }
+#kiss .couple { position: absolute; bottom: 118px; left: -60px; width: 70px; height: 100px; animation: walk 6.5s linear forwards; }
+@keyframes walk { to { transform: translateX(400px); } }
+#kiss .sil i { position: absolute; background: #12060f; display: block; }
+#kiss .sil.him { position: absolute; left: 0; bottom: 0; width: 28px; height: 96px; }
+#kiss .him .hd { left: 5px; top: 0; width: 18px; height: 18px; } #kiss .him .bd { left: 2px; top: 20px; width: 24px; height: 38px; }
+#kiss .sil.her { position: absolute; left: 38px; bottom: 0; width: 28px; height: 88px; }
+#kiss .her .hd { left: 6px; top: 0; width: 16px; height: 16px; border-radius: 50%; } #kiss .her .hr { left: 2px; top: 4px; width: 24px; height: 34px; border-radius: 12px 12px 4px 4px; }
+#kiss .her .dr { left: 1px; top: 18px; width: 26px; height: 42px; clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); }
+#kiss .sil .lg { width: 7px; height: 36px; bottom: 0; transform-origin: top; } #kiss .him .lg { top: 58px; } #kiss .her .lg { top: 52px; }
+#kiss .sil .lg.a { left: 6px; animation: stride .5s ease-in-out infinite alternate; } #kiss .sil .lg.b { left: 15px; animation: stride .5s ease-in-out infinite alternate-reverse; }
+@keyframes stride { from { transform: rotate(18deg); } to { transform: rotate(-18deg); } }
+#kiss .couple .hold { position: absolute; left: 24px; top: 40px; width: 20px; height: 4px; background: #12060f; }
+#kiss .cap { position: absolute; left: 0; right: 0; top: 70px; color: #fff3d6; font-size: 26px; font-family: Georgia, serif; font-style: italic; text-shadow: 0 2px 10px rgba(0,0,0,.4); animation: slowin 2s both; }
+#kiss .cap2 { position: absolute; left: 0; right: 0; top: 110px; color: #ffe0b0; font-size: 14px; letter-spacing: 1px; animation: slowin 2s 1s both; }
+#kiss .titlecard { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 30px; animation: slowin 1.8s; }
+#kiss .titlecard h1 { font-size: 56px; font-weight: 900; letter-spacing: -2px; }
+#kiss .titlecard.cold h1 { color: #ff2b4a; text-shadow: 0 0 30px rgba(255,0,40,.5); } #kiss .titlecard.warm h1 { background: linear-gradient(90deg, #ff3b6b, #ff9a5a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#kiss .titlecard p { font-size: 13px; letter-spacing: 3px; font-weight: 700; } #kiss .titlecard.cold p { color: #d8cfd6; } #kiss .titlecard.warm p { color: #7a4a3a; }
+#kiss .kgo { margin-top: 18px; padding: 10px 26px; border-radius: 999px; font-weight: 800; background: #fff; color: #111; }
+#kiss .titlecard.warm .kgo { background: linear-gradient(90deg, #ff3b6b, #ff9a5a); color: #fff; }
+#kiss .kskip { position: absolute; top: 12px; right: 12px; z-index: 5; background: rgba(0,0,0,.45); color: #fff; font-size: 12px; padding: 6px 10px; border-radius: 999px; }
+.cardimg { width: 100%; display: block; }
+.facecrop { position: relative; overflow: hidden; }
+.facecrop img { position: absolute; left: 50%; top: 50%; max-width: none; display: block; }

@@ -48,11 +48,38 @@
       splash: () => { noise(1.2, 0.35, 0, 150, 2500); tone(90, 1.2, "sine", 0.2, 0, -50); },
       sting: () => { noise(1.4, 0.4, 0, 100, 6000); [110, 116.5, 155, 233].forEach((f) => tone(f, 2.2, "sawtooth", 0.07, 0, -30)); },
       thud: () => { tone(60, 0.18, "sine", 0.35); tone(55, 0.2, "sine", 0.25, 0.22); },
+      jumpscare: () => { noise(1.6, 0.9, 0, 60, 9000); [97, 103, 146, 207, 293].forEach((f) => tone(f, 1.6, "sawtooth", 0.16, 0, -60)); tone(1800, 0.9, "square", 0.08, 0, -1500); },
+      paper: () => { noise(0.5, 0.25, 0, 1500, 7000); noise(0.3, 0.18, 0.35, 2500, 8000); },
+      swell: () => { [261.6, 329.6, 392, 523.3].forEach((f, i) => tone(f, 3.2, "sine", 0.07, i * 0.12)); for (let i = 0; i < 14; i++) tone(1800 + Math.random() * 2400, 0.25, "sine", 0.04, 0.3 + i * 0.15); },
+      triumph: () => { [523.3, 659.3, 784, 1046.5, 784, 1046.5, 1318.5].forEach((f, i) => tone(f, 0.45, "triangle", 0.12, i * 0.13)); [261.6, 329.6, 392].forEach((f) => tone(f, 2.4, "sine", 0.08, 0.9)); },
+      sunset: () => { [392, 493.9, 587.3, 740].forEach((f, i) => tone(f, 3.5, "sine", 0.05, i * 0.5)); },
       cheer: () => { [392, 523, 659].forEach((f, i) => tone(f, 0.18, "triangle", 0.12, i * 0.08)); },
       win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.5, "triangle", 0.1, i * 0.12)); },
       lose: () => { tone(220, 0.5, "sine", 0.12, 0, -110); },
     };
+    let mus = null;
+    function music(kind) {
+      const c = ac();
+      if (kind === "stop" || kind === "distort") {
+        if (!mus) return;
+        const m = mus; mus = null;
+        if (kind === "distort" && c) {
+          m.osc.forEach((o) => o.frequency.exponentialRampToValueAtTime(o.frequency.value * 0.42, c.currentTime + 0.35));
+          noise(0.4, 0.25, 0, 100, 1200);
+          m.g.gain.setValueAtTime(m.g.gain.value, c.currentTime + 0.3); m.g.gain.linearRampToValueAtTime(0.0001, c.currentTime + 0.38);
+        } else if (c) m.g.gain.linearRampToValueAtTime(0.0001, c.currentTime + 0.4);
+        setTimeout(() => m.osc.forEach((o) => { try { o.stop(); } catch {} }), 600);
+        clearInterval(m.t); return;
+      }
+      if (!c || muted || mus) return;
+      const g = c.createGain(); g.gain.value = 0.0001; g.connect(c.destination); g.gain.linearRampToValueAtTime(0.09, c.currentTime + 1.2);
+      const osc = [261.6, 329.6, 392, 493.9].map((f, i) => { const o = c.createOscillator(); o.type = i ? "sine" : "triangle"; o.frequency.value = f; o.detune.value = (i - 1.5) * 4; o.connect(g); o.start(); return o; });
+      const notes = [783.99, 659.25, 587.33, 659.25, 523.25, 587.33]; let n = 0;
+      const t = setInterval(() => tone(notes[n++ % notes.length], 0.6, "sine", 0.05), 480);
+      mus = { g, osc, t };
+    }
     return {
+      music,
       play(name) { if (lib[name]) lib[name](); },
       heart(on) { clearInterval(hb); hb = null; if (on) { lib.thud(); hb = setInterval(() => lib.thud(), 1100); } },
       toggle() { muted = !muted; if (muted) this.heart(false); return muted; },
@@ -76,61 +103,14 @@
   function toast(text) { const el = $("#toast"); el.textContent = text; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1900); }
 
   // ─────────────── portraits (hand-coded SVG) ───────────────
-  function avatar(d, variant = "normal") {
-    const L = d.look, uid = d.id + variant + Math.random().toString(36).slice(2, 6);
-    const dead = variant === "dead";
-    const skin = L.skin, hair = L.hair;
-    const shirt = L.acc === "scrubs" ? "#4fa58d" : L.acc === "pin" ? "#e9e2d0" : "#2d2a35";
-    const back = {
-      long: `<path d="M48 100 Q46 38 100 36 Q154 38 152 100 L162 222 Q100 236 38 222 Z" fill="${hair}"/>`,
-      wet: `<path d="M50 100 Q46 38 100 36 Q154 38 150 100 L158 226 Q140 214 130 230 Q112 216 100 232 Q86 216 70 230 Q58 214 42 226 Z" fill="${hair}"/>`,
-      bob: `<path d="M50 104 Q48 40 100 38 Q152 40 150 104 L154 162 Q100 172 46 162 Z" fill="${hair}"/>`,
-      curly: [[60, 70, 22], [140, 70, 22], [100, 46, 26], [74, 50, 20], [126, 50, 20], [52, 104, 20], [148, 104, 20], [50, 140, 18], [150, 140, 18], [60, 172, 16], [140, 172, 16]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${hair}"/>`).join(""),
-      pony: `<path d="M140 70 Q182 92 166 176 Q160 196 150 178 Q160 120 136 92 Z" fill="${hair}"/>`,
-      bun: `<circle cx="100" cy="40" r="21" fill="${hair}"/>`,
-    }[L.style] || "";
-    const front = {
-      long: `<path d="M54 98 Q58 48 100 46 Q142 48 146 98 Q132 66 100 64 Q70 66 54 98 Z" fill="${hair}"/>`,
-      wet: `<path d="M54 102 Q56 46 100 44 Q144 46 146 102 Q138 70 118 66 L112 92 L104 64 Q76 64 54 102 Z" fill="${hair}"/>`,
-      bob: `<path d="M54 100 Q56 46 100 44 Q144 46 146 100 Q148 74 136 66 Q100 82 64 68 Q52 76 54 100 Z" fill="${hair}"/>`,
-      curly: [[70, 62, 14], [90, 54, 15], [112, 54, 15], [132, 62, 14]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${hair}"/>`).join(""),
-      pony: `<path d="M54 94 Q56 46 100 44 Q144 46 146 94 Q126 62 100 62 Q74 62 54 94 Z" fill="${hair}"/>`,
-      bun: `<path d="M54 94 Q56 50 100 48 Q144 50 146 94 Q126 64 100 64 Q74 64 54 94 Z" fill="${hair}"/>`,
-    }[L.style] || "";
-    const eyes = dead
-      ? `<ellipse cx="82" cy="110" rx="11" ry="9" fill="#050505"/><ellipse cx="118" cy="110" rx="11" ry="9" fill="#050505"/><circle cx="84" cy="108" r="1.4" fill="#fff"/><circle cx="120" cy="108" r="1.4" fill="#fff"/>`
-      : `<ellipse cx="82" cy="110" rx="9.5" ry="6.5" fill="#fff"/><ellipse cx="118" cy="110" rx="9.5" ry="6.5" fill="#fff"/>
-         <circle cx="83" cy="110" r="5" fill="${L.eyes}"/><circle cx="119" cy="110" r="5" fill="${L.eyes}"/>
-         <circle cx="83" cy="110" r="2.3" fill="#111"/><circle cx="119" cy="110" r="2.3" fill="#111"/>
-         <circle cx="85" cy="108" r="1.3" fill="#fff"/><circle cx="121" cy="108" r="1.3" fill="#fff"/>
-         <path d="M72 104 Q82 99 92 103" stroke="#2a1d17" stroke-width="1.6" fill="none" opacity=".6"/><path d="M108 103 Q118 99 128 104" stroke="#2a1d17" stroke-width="1.6" fill="none" opacity=".6"/>`;
-    const mouth = dead
-      ? `<ellipse cx="100" cy="150" rx="15" ry="22" fill="#120006"/><path d="M86 136 L90 144 L94 136 L98 145 L102 136 L106 145 L110 136 L114 144" stroke="#e8e1d6" stroke-width="2.2" fill="none"/><path d="M87 164 L91 157 L96 166 L100 157 L104 166 L109 157 L113 164" stroke="#e8e1d6" stroke-width="2.2" fill="none"/>`
-      : `<path d="M87 145 Q100 156 113 145 Q100 151 87 145 Z" fill="${L.lips}"/><path d="M87 145 Q94 141 100 143 Q106 141 113 145 Q100 147 87 145 Z" fill="${L.lips}" opacity=".85"/>`;
-    const brows = dead ? `<path d="M70 98 L94 104" stroke="#1a1010" stroke-width="3"/><path d="M130 98 L106 104" stroke="#1a1010" stroke-width="3"/>`
-      : `<path d="M71 95 Q82 89 93 93" stroke="${hair}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M107 93 Q118 89 129 95" stroke="${hair}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
-    const acc = {
-      glasses: `<g fill="none" stroke="#1f1a17" stroke-width="2.4"><circle cx="82" cy="110" r="14"/><circle cx="118" cy="110" r="14"/><path d="M96 109 Q100 106 104 109"/></g>`,
-      freckles: [[72, 124], [77, 128], [82, 125], [118, 125], [123, 128], [128, 124], [98, 122], [103, 121]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#a9674a" opacity=".7"/>`).join(""),
-      earrings: `<circle cx="55" cy="130" r="5" fill="none" stroke="#e2b23a" stroke-width="2.5"/><circle cx="145" cy="130" r="5" fill="none" stroke="#e2b23a" stroke-width="2.5"/>`,
-      pin: `<rect x="122" y="200" width="26" height="12" rx="3" fill="#f4c542"/><text x="135" y="209" font-size="8" text-anchor="middle" font-family="Arial" font-weight="700" fill="#5a3b00">DELIA</text>`,
-      scrubs: `<path d="M84 186 L100 210 L116 186" fill="none" stroke="#2f7d68" stroke-width="3"/>`,
-      drips: `<g fill="#9fd3e6"><path class="drip" d="M62 222 q3 6 0 9 q-3 -3 0 -9z"/><path class="drip" style="animation-delay:.8s" d="M138 224 q3 6 0 9 q-3 -3 0 -9z"/><path class="drip" style="animation-delay:1.5s" d="M100 230 q3 6 0 9 q-3 -3 0 -9z"/></g>`,
-    }[L.acc] || "";
-    const tint = dead ? `<rect width="200" height="240" fill="${d.id === "juniper" ? "#0a3a44" : d.id === "wren" ? "#8a95a8" : "#5a0010"}" opacity=".45" style="mix-blend-mode:multiply"/>` : "";
-    return `<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(d.name)}">
-      <defs><linearGradient id="g${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${dead ? "#140c10" : L.bg[0]}"/><stop offset="1" stop-color="${dead ? "#000" : L.bg[1]}"/></linearGradient></defs>
-      <rect width="200" height="240" fill="url(#g${uid})"/>
-      ${back}
-      <path d="M28 240 Q34 186 100 180 Q166 186 172 240 Z" fill="${shirt}"/>
-      <rect x="86" y="148" width="28" height="40" rx="12" fill="${skin}"/><rect x="86" y="160" width="28" height="10" fill="#000" opacity=".08"/>
-      <ellipse cx="54" cy="114" rx="7" ry="10" fill="${skin}"/><ellipse cx="146" cy="114" rx="7" ry="10" fill="${skin}"/>
-      <ellipse cx="100" cy="108" rx="46" ry="56" fill="${skin}" ${dead ? 'filter="saturate(.2)"' : ""}/>
-      ${front}${brows}${eyes}
-      <path d="M100 114 Q95 128 99 132 Q103 133 106 130" stroke="#000" stroke-opacity=".22" stroke-width="2" fill="none"/>
-      ${dead ? "" : `<circle cx="74" cy="132" r="8" fill="#ff7b8a" opacity=".18"/><circle cx="126" cy="132" r="8" fill="#ff7b8a" opacity=".18"/>`}
-      ${mouth}${acc}${tint}
-    </svg>`;
+  function avatar(d, variant = "face") {
+    const src = (window.PHOTOS || {})[d.id] || "";
+    if (variant === "card") return `<img class="cardimg" src="${src}" alt="${esc(d.name)}'s profile card" draggable="false">`;
+    const [e1, e2] = d.face.eyes, m = d.face.mouth;
+    const ed = Math.hypot(e2[0] - e1[0], e2[1] - e1[1]);
+    const cx = (e1[0] + e2[0] + m[0]) / 3, cy = (e1[1] + e2[1] + m[1]) / 3;
+    const w = (1024 * 0.36 / ed) * 100; // eye distance ≈ 36% of the frame width
+    return `<div class="facecrop" style="width:100%;height:100%"><img src="${src}" alt="${esc(d.name)}" draggable="false" style="width:${w.toFixed(1)}%;transform:translate(-${(cx / 1024 * 100).toFixed(2)}%,-${(cy / 1536 * 100).toFixed(2)}%)"></div>`;
   }
 
   // ─────────────── header ───────────────
@@ -151,7 +131,7 @@
   function atmosphere(d) {
     document.body.dataset.stage = S.stage;
     document.body.classList.toggle("glitch", !!(d && d.meet.glitch && S.stage === "meet"));
-    clockFrozen = d && d.id === "delia" && (S.stage === "meet" || S.stage === "decide") ? "2:47" : null;
+    clockFrozen = d && d.id === "asha" && (S.stage === "meet" || S.stage === "decide") ? "2:47" : null;
     tickClock();
   }
 
@@ -165,15 +145,15 @@
   function renderIntro() {
     S.stage = "intro"; Scene.set("hand"); Scene.leaveCafe(); atmosphere(null); renderLives();
     setScreen(`<div class="scroll"><div class="intro">
-      <h1>Find your <em>forever</em> person.</h1>
-      <p>Last Seen matches you with real singles near you. Probably real. Set up your profile, then start swiping.</p>
+      <h1>Find your <em>forever</em> person. #wifedat?</h1>
+      <p>#wifedat? matches you with real singles near you. Probably real. Set up your profile, then start swiping.</p>
       <label for="pname">Your first name</label>
       <input id="pname" maxlength="18" placeholder="e.g. Sam" autocomplete="off" value="${esc(S.player.name)}"/>
       <label>Your go-to order</label>
       <div class="chips" id="snacks">${SNACKS.map((s) => `<button class="chip ${S.player.snack === s ? "on" : ""}" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>
       <label>Your toxic trait</label>
       <div class="chips" id="traits">${TRAITS.map((s) => `<button class="chip ${S.player.trait === s ? "on" : ""}" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>
-      <div class="rules"><b>How it works</b><br>❤️ You have 3 lives. Skipping someone, at any point, costs 1 life.<br>💬 Match, text her (3 questions), then meet in person.<br>💋 Kiss a human: happily ever after. Kiss a monster: she eats you. Game over.<br>🔍 Pay attention. Some of them aren't what they say they are.</div>
+      <div class="rules"><b>How it works</b><br>❤️ You have 3 lives. Skipping someone, at any point, costs 1 life.<br>💬 Match, text her (3 questions), then meet in person.<br>💋 Every date ends in a kiss. If she's human: happily ever after. If she's a monster: she eats you. Leave before the kiss if something feels off.<br>🔍 Pay attention. Some of them aren't what they say they are.</div>
       <button class="btn primary" id="go">Start swiping</button>
     </div></div>`);
     ["snacks", "traits"].forEach((id) => $("#" + id).addEventListener("click", (e) => {
@@ -190,8 +170,7 @@
   }
 
   function profileHTML(d) {
-    return `<div class="sect"><h4>About ${esc(d.name)}</h4><p>${esc(t(d.bio))}</p></div>
-      <div class="sect">${d.prompts.map((p) => `<div class="prompt"><h5>${esc(p.q)}</h5><p>${esc(t(p.a))}</p></div>`).join("")}</div>
+    return `<div class="sect">${d.prompts.map((p) => `<div class="prompt"><h5>${esc(p.q)}</h5><p>${esc(t(p.a))}</p></div>`).join("")}</div>
       <div class="sect"><h4>Photos</h4><ul class="photos">${d.photos.map((p) => `<li>${esc(t(p))}</li>`).join("")}</ul></div>
       <div class="sect"><p class="meta">💼 ${esc(t(d.job))} · 📍 ${esc(d.distance)}</p><p class="meta ${/tomorrow|3:33/.test(d.lastActive) ? "weird" : ""}">● ${esc(d.lastActive)}</p></div>`;
   }
@@ -200,8 +179,7 @@
   function renderSwipe() {
     const d = cur(); S.stage = "swipe"; Scene.set("hand"); Scene.leaveCafe(); atmosphere(d);
     setScreen(`<div class="deck"><div class="card" id="card">
-        <div class="pic" id="pic">${avatar(d)}<div class="stamp yes">DATE</div><div class="stamp no">SKIP</div>
-          <div class="name"><b>${esc(d.name)}</b> <span>${d.age}</span><small>📍 ${esc(d.distance)} · ${esc(d.lastActive)}</small></div></div>
+        <div class="pic" id="pic">${avatar(d, "card")}<div class="stamp yes">DATE</div><div class="stamp no">SKIP</div></div>
         ${profileHTML(d)}
         <p class="hint">Scroll to read her profile · drag the photo ← skip / date →</p>
       </div></div>
@@ -341,11 +319,11 @@
   function renderMeet() {
     const d = cur(); S.stage = "meet"; Scene.set("meet"); atmosphere(d);
     const m = d.meet;
-    const cls = d.id === "juniper" ? "ripple" : d.id === "priya" ? "flicker" : "";
+    const cls = d.id === "naomi" ? "ripple" : d.id === "haneul" ? "flicker" : "";
     setScreen(`<div class="scene ${cls}" style="position:relative"><small>${esc(m.time)}</small><h2>${esc(m.place)}</h2></div>
       <div class="scroll meet" id="logwrap"><div class="log" id="log"></div></div>
       <div class="choices" id="acts"></div>
-      <div class="foot"><button class="btn skip" id="skip">Leave · −1 life</button><button class="btn primary" id="move" disabled>Make your move…</button></div>`);
+      <div class="foot"><button class="btn skip" id="skip">Leave · −1 life</button><button class="btn primary" id="move" disabled>💋 Kiss her</button></div>`);
     $("#skip").onclick = () => Game.skip();
     $("#move").onclick = () => Game.toDecide();
     (async () => {
@@ -393,7 +371,7 @@
       <div class="tabs"><button data-t="profile" class="${tab === "profile" ? "on" : ""}">Profile</button><button data-t="chat" class="${tab === "chat" ? "on" : ""}">Texts</button></div>
       <div class="scroll" id="sheetbody"></div></div>`;
     const body = $("#sheetbody");
-    if (tab === "profile") body.innerHTML = `<div style="height:200px;overflow:hidden">${avatar(d)}</div>${profileHTML(d)}`;
+    if (tab === "profile") body.innerHTML = `${avatar(d, "card")}${profileHTML(d)}`;
     else {
       body.innerHTML = `<div class="log" id="sheetlog"></div>`; const lg = $("#sheetlog");
       if (!S.chat.length) lg.innerHTML = `<p class="muted" style="font-size:13px">No messages.</p>`;
@@ -410,7 +388,7 @@
   // DECISION
   function renderDecide() {
     const d = cur(); S.stage = "decide"; atmosphere(d); closeSheet();
-    setScreen(`<div class="decide"><div class="portrait ${d.id === "wren" ? "mirror-glitch" : ""}">${avatar(d)}</div>
+    setScreen(`<div class="decide"><div class="portrait ${d.id === "yuri" ? "mirror-glitch" : ""}">${avatar(d)}</div>
       <p id="dline"></p>
       <div class="opts" id="opts"><button class="btn primary" id="kiss">💋 Kiss her</button><button class="btn skip" id="leave">Leave · −1 life</button></div>
       <button class="back" id="back">Wait. Look around a bit more.</button></div>`);
@@ -501,7 +479,7 @@
       if (S.over || S.stage === "intro" || S.stage === "end" || S.stage === "cut") return;
       const d = cur(); Sfx.heart(false); closeSheet();
       S.lives -= 1; S.left.push(d); renderLives(true); toast("You left. −1 life 💔");
-      if (S.lives <= 0) { S.over = true; Bridge.recordEnding({ outcome: "alone", dateName: d.name, human: d.human, left: S.left.map((x) => x.name) }); Bridge.askChatGPT(`I ran out of lives on Last Seen and ended up single forever. I walked away from ${S.left.map((x) => x.name).join(", ")}. Roast me gently, then invite me to try again.`); return renderAlone(); }
+      if (S.lives <= 0) { S.over = true; Bridge.recordEnding({ outcome: "alone", dateName: d.name, human: d.human, left: S.left.map((x) => x.name) }); Bridge.askChatGPT(`I ran out of lives on #wifedat? and ended up single forever. I walked away from ${S.left.map((x) => x.name).join(", ")}. Roast me gently, then invite me to try again.`); return renderAlone(); }
       S.idx = (S.idx + 1) % S.lineup.length;
       this.startDate();
     },
@@ -538,7 +516,7 @@
       const d = cur(); S.busy = true; S.seen.add(id); $("#acts").innerHTML = ""; $("#move").disabled = true;
       if (id.startsWith("talk")) { const x = d.meet.talk[+id.slice(4)]; await sceneLines(["> " + x.q]); await sceneLines(x.a.map((l) => (l.startsWith("~") ? l : "~ " + l))); }
       else { const x = d.meet.investigate.find((i) => i.id === id); if (x.flag) S.flags.add(x.flag); await sceneLines(x.lines); }
-      if (d.id === "wren" && S.seen.size >= 2 && !S.flags.has("swap")) { S.flags.add("swap"); await sceneLines(["~ Her name tag on the arcade card reads " + S.player.name.toUpperCase() + ". You don't remember giving it to her."]); }
+      if (d.id === "yuri" && S.seen.size >= 2 && !S.flags.has("swap")) { S.flags.add("swap"); await sceneLines(["~ Her name tag on the arcade card reads " + S.player.name.toUpperCase() + ". You don't remember giving it to her."]); }
       S.busy = false; renderActs();
     },
     async sayOwn(text) {
@@ -548,7 +526,7 @@
       const reply = await liveReply("meet", text);
       await sceneLines([reply]); S.busy = false; renderActs();
     },
-    toDecide() { if (S.stage === "meet" && !S.busy) renderDecide(); },
+    toDecide() { if (S.stage === "meet" && !S.busy) { S.stage = "decide"; this.kiss(); } },
     backToMeet() {
       const d = cur(); S.stage = "meet"; atmosphere(d);
       // rebuild the meet screen without replaying the intro
@@ -557,25 +535,26 @@
     // Kissing a monster ends the run immediately, even at full lives. Kissing a human wins.
     async kiss() {
       if (S.over || S.stage !== "decide") return;
-      const d = cur(); S.over = true; Sfx.heart(false);
+      const d = cur(); S.over = true; Sfx.heart(false); closeSheet();
+      await Scene.kiss({ d, photo: (window.PHOTOS || {})[d.id], human: d.human, playerName: S.player.name, sfx: Sfx });
       if (d.human) {
         Bridge.recordEnding({ outcome: "win", dateName: d.name, human: true });
-        Bridge.askChatGPT(`I just married ${d.name} on Last Seen! ${t(d.win.title)}. Give us a short, funny wedding toast.`);
+        Bridge.askChatGPT(`I just married ${d.name} on #wifedat?! ${t(d.win.title)}. Give us a short, funny wedding toast.`);
         return renderWin(d);
       }
       Bridge.recordEnding({ outcome: "eaten", dateName: d.name, human: false, kind: d.kind, clue: t(d.lose.clues[0]) });
-      await scare(d); renderEaten(d);
-      Bridge.askChatGPT(`I kissed ${d.name} on Last Seen and she ate me. Stay in character as ${d.name} and send me one short, creepy text, then tell me what clue I missed.`);
+      renderEaten(d);
+      Bridge.askChatGPT(`I kissed ${d.name} on #wifedat? and she ate me. Stay in character as ${d.name} and send me one short, creepy text, then tell me what clue I missed.`);
     },
   };
 
   function renderMeetQuiet() {
     const d = cur(), m = d.meet; Scene.set("meet");
-    const cls = d.id === "juniper" ? "ripple" : d.id === "priya" ? "flicker" : "";
+    const cls = d.id === "naomi" ? "ripple" : d.id === "haneul" ? "flicker" : "";
     setScreen(`<div class="scene ${cls}" style="position:relative"><small>${esc(m.time)}</small><h2>${esc(m.place)}</h2></div>
       <div class="scroll meet" id="logwrap"><div class="log" id="log"><p class="nar">${esc(t(m.decide))}</p><p class="nar">You hesitate. Take another look around.</p></div></div>
       <div class="choices" id="acts"></div>
-      <div class="foot"><button class="btn skip" id="skip">Leave · −1 life</button><button class="btn primary" id="move">Make your move…</button></div>`);
+      <div class="foot"><button class="btn skip" id="skip">Leave · −1 life</button><button class="btn primary" id="move">💋 Kiss her</button></div>`);
     $("#skip").onclick = () => Game.skip(); $("#move").onclick = () => Game.toDecide();
     S.busy = false; renderActs();
   }

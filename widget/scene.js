@@ -152,6 +152,88 @@
       document.body.classList.toggle("eerie", !!eerie);
       this.set("meet"); await sleep(250); fw.className = "";
     },
+
+    // ───────── FORCED KISS CINEMATIC (two endings) ─────────
+    // o = { d, photo, human, playerName, sfx }
+    async kiss(o) {
+      const { d, photo, human, playerName, sfx } = o;
+      const st = $("#stage");
+      const F = d.face, [e1, e2] = F.eyes, m = F.mouth;
+      const ed = Math.hypot(e2[0] - e1[0], e2[1] - e1[1]), f = 150 / ed;
+      const cx = (e1[0] + e2[0] + m[0]) / 3, cy = (e1[1] + e2[1] + m[1]) / 3, CX = 210, CY = 330;
+      const P = (x, y) => [CX + (x - cx) * f, CY + (y - cy) * f];
+      const [E1x, E1y] = P(...e1), [E2x, E2y] = P(...e2), [Mx, My] = P(...m);
+      const k = h(`<div id="kiss">
+        <div class="kcam" style="transform-origin:${Mx}px ${My}px">
+          <img class="kimg" src="${photo}" style="left:${CX - cx * f}px;top:${CY - cy * f}px;width:${1024 * f}px" alt="">
+          <div class="kmon">
+            <i class="keye" style="left:${E1x}px;top:${E1y}px"></i><i class="keye" style="left:${E2x}px;top:${E2y}px"></i>
+            <svg class="kmaw" style="left:${Mx - 95}px;top:${My - 70}px" viewBox="0 0 190 170"><path d="M10 40 Q95 -10 180 40 Q190 120 95 168 Q0 120 10 40Z" fill="#0a0003"/>
+              <path d="M18 44 L30 78 L42 46 L55 84 L68 48 L82 88 L95 50 L108 88 L122 48 L135 84 L148 46 L160 78 L172 44" fill="#f3ece0"/>
+              <path d="M30 128 L42 100 L55 132 L68 98 L82 136 L95 100 L108 136 L122 98 L135 132 L148 100 L160 128" fill="#f3ece0"/>
+              <ellipse cx="95" cy="112" rx="40" ry="14" fill="#5a0010" opacity=".8"/></svg>
+            <i class="kvein v1"></i><i class="kvein v2"></i><i class="kvein v3"></i>
+          </div>
+        </div>
+        <div class="kvig"></div><div class="kwhite"></div><div class="kspark"></div><div class="kred"></div>
+        <div class="kblack"></div><div class="kfinal"></div>
+        <button class="kskip">skip ›</button>
+      </div>`);
+      st.appendChild(k);
+      let skipped = false;
+      $(".kskip", k).onclick = () => { skipped = true; k.classList.add("skipping"); };
+      const wait = async (ms) => { const end = Date.now() + (FAST ? 5 : ms); while (!skipped && Date.now() < end) await new Promise((r) => setTimeout(r, 30)); };
+      const final = $(".kfinal", k);
+      const show = (html, cls = "") => { final.className = "kfinal show " + cls; final.innerHTML = html; };
+
+      // approach: soft, romantic, slow push-in toward her lips
+      sfx.music("romance");
+      await wait(80); k.classList.add("approach");
+      await wait(2700);
+
+      if (!human) {
+        // MONSTER: sudden. freeze → distort → transform → lunge → black. Under a second.
+        sfx.music("distort"); k.classList.add("freeze");
+        await wait(380);
+        k.classList.add("monster"); sfx.play("jumpscare");
+        await wait(160); k.classList.add("lunge");
+        await wait(260); k.classList.add("black"); sfx.music("stop");
+        await wait(1300);
+        show(`<p class="instinct">YOU SHOULD HAVE TRUSTED YOUR INSTINCTS.</p>`, "dark");
+        await wait(3000);
+        sfx.play("paper");
+        show(`<div class="paper"><div class="mast">THE DAILY HERALD</div><div class="date">${new Date().toDateString().toUpperCase()} · LATE EDITION · 50¢</div>
+          <h1>LOCAL STUDENT MISSING AFTER MYSTERIOUS DATE</h1>
+          <div class="cols"><img src="${photo}" alt=""><p><b>${playerName}</b>, a local student, was last seen on a first date at <b>${d.meet.place}</b> with a woman who called herself "<b>${d.name}</b>". Police say her dating profile no longer exists. Friends describe ${playerName} as "a hopeless romantic" and "honestly kind of asking for it". The investigation continues.</p></div>
+          <div class="lines"><i></i><i></i><i></i><i></i></div></div>`, "dark news");
+        await wait(4200);
+      } else {
+        // HUMAN: everything freezes, warm light floods in, sparkles, triumph, sunset walk.
+        k.classList.add("freeze", "glow"); sfx.music("stop"); sfx.play("swell");
+        const sp = $(".kspark", k);
+        for (let i = 0; i < 46; i++) sp.insertAdjacentHTML("beforeend", `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${(Math.random() * 2).toFixed(2)}s;font-size:${10 + Math.random() * 18}px">✦</i>`);
+        await wait(2200);
+        sfx.play("triumph");
+        show(`<div class="victory"><div class="confetti">${Array.from({ length: 40 }, () => `<i style="left:${Math.random() * 100}%;background:hsl(${Math.random() * 360},90%,60%);animation-delay:${(Math.random() * 1.2).toFixed(2)}s"></i>`).join("")}</div>
+          <h1>MISSION ACCOMPLISHED</h1><h2>— YOU FOUND A HUMAN BADDIE! —</h2>
+          <svg class="trophy" viewBox="0 0 120 140"><defs><linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#b8860b"/><stop offset=".5" stop-color="#ffe680"/><stop offset="1" stop-color="#c9971b"/></linearGradient></defs>
+            <path d="M30 10 h60 v30 q0 34 -30 40 q-30 -6 -30 -40z" fill="url(#gold)"/><path d="M30 18 q-24 0 -18 22 q6 16 22 16" fill="none" stroke="url(#gold)" stroke-width="7"/><path d="M90 18 q24 0 18 22 q-6 16 -22 16" fill="none" stroke="url(#gold)" stroke-width="7"/>
+            <rect x="52" y="80" width="16" height="24" fill="url(#gold)"/><rect x="32" y="104" width="56" height="14" rx="3" fill="url(#gold)"/><rect x="24" y="118" width="72" height="16" rx="3" fill="#6b4a12"/>
+            <path d="M60 24 l5 10 11 1 -8 7 3 11 -11 -6 -11 6 3 -11 -8 -7 11 -1z" fill="#fff8d0"/></svg>
+          <p class="sub">Against all odds, love was real.</p></div>`, "light");
+        await wait(4200);
+        sfx.play("sunset");
+        show(`<div class="sunset"><div class="sun"></div><div class="hill h1"></div><div class="hill h2"></div>
+          <div class="couple"><div class="sil him"><i class="hd"></i><i class="bd"></i><i class="lg a"></i><i class="lg b"></i></div><div class="sil her"><i class="hr"></i><i class="hd"></i><i class="dr"></i><i class="lg a"></i><i class="lg b"></i></div><i class="hold"></i></div>
+          <p class="cap">${d.name} &amp; ${playerName}</p><p class="cap2">${d.win.title}</p></div>`, "sunsetwrap");
+        await wait(5200);
+      }
+      // both: title card
+      show(`<div class="titlecard ${human ? "warm" : "cold"}"><h1>#wifedat?</h1><p>SOME LOVE STORIES ARE WORTH DYING FOR.</p><button class="kgo">Continue</button></div>`, human ? "light tc" : "dark tc");
+      $(".kskip", k).remove();
+      await new Promise((res) => { $(".kgo", k).onclick = res; if (FAST || skipped) setTimeout(res, FAST ? 5 : 600); });
+      sfx.music("stop"); k.remove();
+    },
     leaveCafe() { document.body.classList.remove("eerie"); },
   };
   window.Scene = Scene;
