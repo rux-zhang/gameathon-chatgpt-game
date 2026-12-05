@@ -42,6 +42,7 @@
       try { await window.openai.sendFollowUpMessage({ prompt }); } catch (e) { log("followUp failed", e); }
     },
 
+    notifyHeight(px) { try { window.openai && window.openai.notifyIntrinsicHeight && window.openai.notifyIntrinsicHeight(Math.ceil(px)); } catch {} },
     canFullscreen() { return inChatGPT ? !!window.openai.requestDisplayMode : !!document.documentElement.requestFullscreen; },
     async fullscreen() {
       try {

@@ -1,0 +1,158 @@
+// LAST SEEN: 3D presentation layer (pure CSS 3D, no libraries).
+//  mode "hand"  : stage 1 – first-person, phone held in your hand at the desk (2D blurred room behind)
+//  mode "room"  : cutscene – 3D you at your desk, walk to the bed, lie down (2D painted room)
+//  mode "text"  : stage 2 – phone front-on in your hand, thumb taps when you type
+//  mode "meet"  : stage 3 – dreamy 2D cafe, 3D table + mugs, her portrait across the table, dialogue panel
+(function () {
+  "use strict";
+  const FAST = /[?&]fast=1/.test(location.search);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, FAST ? 5 : ms));
+  const $ = (s, el = document) => el.querySelector(s);
+  const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
+
+  // A CSS 3D box: 6 faces. colors = {front, back, left, right, top, bottom}
+  function box(cls, w, h_, d, c) {
+    const f = (name, fw, fh, tf, col) => `<i class="face ${name}" style="width:${fw}px;height:${fh}px;left:${(w - fw) / 2}px;top:${(h_ - fh) / 2}px;transform:${tf};background:${col}"></i>`;
+    return `<div class="box ${cls}" style="width:${w}px;height:${h_}px">
+      ${f("fr", w, h_, `translateZ(${d / 2}px)`, c.front)}
+      ${f("bk", w, h_, `rotateY(180deg) translateZ(${d / 2}px)`, c.back || c.front)}
+      ${f("rt", d, h_, `rotateY(90deg) translateZ(${w / 2}px)`, c.right || c.side || c.front)}
+      ${f("lt", d, h_, `rotateY(-90deg) translateZ(${w / 2}px)`, c.left || c.side || c.front)}
+      ${f("tp", w, d, `rotateX(90deg) translateZ(${h_ / 2}px)`, c.top || c.front)}
+      ${f("bt", w, d, `rotateX(-90deg) translateZ(${h_ / 2}px)`, c.bottom || c.front)}
+    </div>`;
+  }
+
+  // ── the player character (blocky, Roblox-ish) ──
+  const SKIN = "#f0c7a4", SKIN_D = "#d9a985", HOOD = "#3e4a7a", HOOD_D = "#2e3760", JEANS = "#2b3a55", JEANS_D = "#1f2a40", HAIR = "#2a1c14";
+  function guyHTML() {
+    return `<div id="guy"><div class="gbody">
+      <div class="part head">${box("", 34, 34, 32, { front: SKIN, back: HAIR, side: SKIN_D, top: HAIR, bottom: SKIN_D })}
+        <div class="hairback"></div><div class="face-f"><i class="eye l"></i><i class="eye r"></i><i class="smile"></i></div></div>
+      <div class="part torso">${box("", 48, 56, 26, { front: HOOD, back: HOOD_D, side: HOOD_D, top: HOOD, bottom: HOOD_D })}</div>
+      <div class="part arm l">${box("", 14, 52, 14, { front: HOOD, side: HOOD_D, bottom: SKIN })}</div>
+      <div class="part arm r">${box("", 14, 52, 14, { front: HOOD, side: HOOD_D, bottom: SKIN })}<i class="handglow"></i></div>
+      <div class="part leg l">${box("", 20, 56, 20, { front: JEANS, side: JEANS_D, bottom: "#eee" })}</div>
+      <div class="part leg r">${box("", 20, 56, 20, { front: JEANS, side: JEANS_D, bottom: "#eee" })}</div>
+    </div></div>`;
+  }
+
+  // ── 2D painted backdrops ──
+  const ROOM_SVG = `<svg viewBox="0 0 420 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2a4f"/><stop offset="1" stop-color="#4b3d6b"/></linearGradient>
+    <radialGradient id="lamp" cx=".18" cy=".5" r=".55"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a36"/><stop offset="1" stop-color="#3e2a1f"/></linearGradient></defs>
+    <rect width="420" height="470" fill="url(#wall)"/>
+    <rect width="420" height="720" fill="url(#lamp)"/>
+    <rect x="236" y="70" width="140" height="120" rx="6" fill="#141a36" stroke="#8a7fb0" stroke-width="5"/>
+    <circle cx="340" cy="105" r="18" fill="#f4efd2"/><circle cx="333" cy="100" r="18" fill="#141a36"/>
+    <g fill="#fff" opacity=".8"><circle cx="262" cy="96" r="1.5"/><circle cx="292" cy="150" r="1.2"/><circle cx="356" cy="160" r="1.4"/><circle cx="280" cy="125" r="1"/></g>
+    <line x1="306" y1="70" x2="306" y2="190" stroke="#8a7fb0" stroke-width="3"/><line x1="236" y1="130" x2="376" y2="130" stroke="#8a7fb0" stroke-width="3"/>
+    <rect x="40" y="110" width="110" height="70" rx="3" fill="#d84a3a"/><path d="M58 160 q12 -22 38 -22 q22 0 34 22 z" fill="#1d1d24"/><circle cx="72" cy="162" r="7" fill="#eee"/><circle cx="118" cy="162" r="7" fill="#eee"/><text x="95" y="128" font-family="Arial" font-weight="900" font-size="11" fill="#fff" text-anchor="middle">GT · R</text>
+    <rect y="460" width="420" height="260" fill="url(#floor)"/>
+    <g stroke="#2e1f17" stroke-width="2" opacity=".5"><line x1="0" y1="510" x2="420" y2="510"/><line x1="0" y1="570" x2="420" y2="570"/><line x1="0" y1="640" x2="420" y2="640"/><line x1="90" y1="460" x2="70" y2="510"/><line x1="260" y1="510" x2="250" y2="570"/><line x1="150" y1="570" x2="140" y2="640"/></g>
+    <rect x="10" y="372" width="180" height="16" rx="3" fill="#8b5e3c"/><rect x="18" y="388" width="10" height="110" fill="#6d4a2f"/><rect x="170" y="388" width="10" height="110" fill="#6d4a2f"/>
+    <rect x="36" y="286" width="120" height="76" rx="5" fill="#111"/><rect x="42" y="292" width="108" height="64" rx="2" fill="#3a6df0" opacity=".85"/><rect x="88" y="362" width="16" height="12" fill="#222"/>
+    <rect x="150" y="330" width="16" height="42" rx="3" fill="#f2e6c9"/><path d="M144 330 h28 l-6 -22 h-16 z" fill="#ffd39a"/>
+    <rect x="232" y="438" width="180" height="80" rx="8" fill="#5b4a7a"/><rect x="226" y="470" width="192" height="64" rx="10" fill="#e9e4f3"/><rect x="226" y="482" width="192" height="52" rx="10" fill="#7f8fd6"/>
+    <rect x="356" y="452" width="52" height="28" rx="12" fill="#fff"/><rect x="232" y="534" width="12" height="40" fill="#4a3a63"/><rect x="400" y="534" width="12" height="40" fill="#4a3a63"/>
+  </svg>`;
+
+  const CAFE_SVG = `<svg viewBox="0 0 420 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="cw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3ec"/><stop offset="1" stop-color="#ffd2c2"/></linearGradient>
+    <radialGradient id="sun" cx=".75" cy=".18" r=".7"><stop offset="0" stop-color="#fff7d6" stop-opacity=".95"/><stop offset="1" stop-color="#fff7d6" stop-opacity="0"/></radialGradient></defs>
+    <rect width="420" height="720" fill="url(#cw)"/>
+    <rect x="220" y="40" width="170" height="230" rx="80" fill="#fff8e8" stroke="#f3b7c6" stroke-width="6"/>
+    <path d="M305 40 v230 M220 160 h170" stroke="#f3b7c6" stroke-width="4"/>
+    <g fill="#bfe3c0"><circle cx="250" cy="250" r="22"/><circle cx="280" cy="238" r="18"/><circle cx="360" cy="246" r="24"/></g>
+    <rect width="420" height="720" fill="url(#sun)"/>
+    <g opacity=".55" fill="#fff"><path d="M300 0 L190 720 L250 720 L330 0 z"/><path d="M360 0 L300 720 L330 720 L380 0 z" opacity=".6"/></g>
+    <path d="M0 70 Q105 110 210 70" stroke="#c98da0" stroke-width="2" fill="none"/>
+    ${[20, 55, 90, 125, 160, 195].map((x, i) => `<circle class="bulb" style="animation-delay:${i * 0.4}s" cx="${x}" cy="${78 + Math.sin(i) * 10 + (i === 0 || i === 5 ? -6 : 4)}" r="6" fill="#ffe9a8"/>`).join("")}
+    <rect x="18" y="130" width="120" height="90" rx="8" fill="#fff" opacity=".85"/><text x="78" y="160" font-family="Georgia" font-style="italic" font-size="14" fill="#d0607e" text-anchor="middle">tonight at</text><text id="sign1" x="78" y="184" font-family="Georgia" font-size="12.5" font-weight="700" fill="#7a5a66" text-anchor="middle">somewhere cute</text><text id="sign2" x="78" y="204" font-family="Georgia" font-size="11" fill="#7a5a66" text-anchor="middle">♡</text>
+    <rect y="470" width="420" height="250" fill="#f6c3b4"/><g opacity=".35" fill="#fff"><rect x="0" y="470" width="40" height="250"/><rect x="80" y="470" width="40" height="250"/><rect x="160" y="470" width="40" height="250"/><rect x="240" y="470" width="40" height="250"/><rect x="320" y="470" width="40" height="250"/><rect x="400" y="470" width="40" height="250"/></g>
+    ${Array.from({ length: 14 }, (_, i) => `<circle class="bokeh" style="animation-delay:${(i * 0.7) % 5}s" cx="${(i * 67) % 420}" cy="${60 + ((i * 113) % 380)}" r="${8 + (i % 4) * 5}" fill="#fff" opacity=".35"/>`).join("")}
+  </svg>`;
+
+  // ── hands ──
+  const HAND_HOLD = `
+    <div class="hand-palm"></div>
+    <div class="hand-thumb"></div>
+    <div class="hand-finger f1"></div><div class="hand-finger f2"></div><div class="hand-finger f3"></div><div class="hand-finger f4"></div>`;
+
+  const Scene = {
+    mode: "hand",
+    init() {
+      const stage = $("#stage");
+      stage.insertBefore(h(`<div id="world">
+          <div id="room" class="backdrop">${ROOM_SVG}</div>
+          <div id="cafe" class="backdrop">${CAFE_SVG}</div>
+          <div id="cafe3d">
+            <div id="herCard"></div>
+            <div class="tbl">${box("top", 340, 16, 170, { front: "#fff", top: "#fdf7f2", side: "#efe4dc", bottom: "#e9dcd2" })}
+              <div class="mug m1">${box("", 30, 34, 30, { front: "#fff", side: "#f1e9e4", top: "#7a4a2a" })}<i class="steam"></i><i class="steam s2"></i></div>
+              <div class="mug m2">${box("", 30, 34, 30, { front: "#ffd0dc", side: "#f3b9c8", top: "#c98a5a" })}<i class="steam"></i></div>
+              <div class="cake">${box("", 40, 18, 28, { front: "#fff3d6", side: "#f5dfb2", top: "#ff8fab" })}</div>
+            </div>
+          </div>
+          ${guyHTML()}
+          <div id="chair"></div>
+        </div>`), stage.firstChild);
+      const rig = $("#rig");
+      rig.insertAdjacentHTML("beforeend", `<div id="hold">${HAND_HOLD}</div><div id="thumb"></div>`);
+      stage.insertAdjacentHTML("beforeend", `<div id="subs"></div><div id="flashw"></div><button id="skipcut" class="hidden">skip ›</button>`);
+      this.set("hand");
+      const g = $("#guy"); g.className = "sit noanim";
+    },
+    set(mode) {
+      this.mode = mode;
+      document.body.dataset.mode = mode;
+    },
+    // first-person thumb tap while typing
+    tap() {
+      if (this.mode !== "text") return;
+      const t = $("#thumb"); t.classList.remove("tap"); void t.offsetWidth; t.classList.add("tap");
+    },
+    subtitle(text, ms = 2200) {
+      const s = $("#subs"); s.textContent = text; s.classList.add("show");
+      clearTimeout(this._st); this._st = setTimeout(() => s.classList.remove("show"), FAST ? 5 : ms);
+    },
+    setGuy(state) { $("#guy").className = state; },
+
+    // Stage 1 → 2: zoom out of the phone, "Yes! No way!", walk to the bed, lie down, zoom into the phone.
+    async matchCut(playerName, herName, sfx) {
+      let skipped = false;
+      const sk = $("#skipcut"); sk.classList.remove("hidden"); sk.onclick = () => (skipped = true);
+      const wait = async (ms) => { const end = Date.now() + (FAST ? 5 : ms); while (!skipped && Date.now() < end) await new Promise((r) => setTimeout(r, 40)); };
+      $("#guy").className = "sit noanim"; void $("#guy").offsetWidth; this.set("room"); document.body.classList.add("zoomout");
+      await wait(60); document.body.classList.remove("zoomout");
+      await wait(1100);
+      this.setGuy("sit cheer"); sfx && sfx("cheer");
+      this.subtitle(`${playerName}: "Yes! No way!"`, 2000);
+      await wait(1900);
+      this.setGuy("stand"); await wait(600);
+      this.setGuy("walk1 walking"); await wait(1500);
+      this.setGuy("walk2 walking"); await wait(1300);
+      this.setGuy("lie"); await wait(1200);
+      this.subtitle(`${playerName}: "Okay. Be cool. Text ${herName}."`, 1700);
+      await wait(1500);
+      document.body.classList.add("zoomin"); await wait(900);
+      sk.classList.add("hidden");
+      this.set("text"); document.body.classList.remove("zoomin");
+      $("#subs").classList.remove("show");
+    },
+
+    // Stage 2 → 3: dreamy fade into the cafe
+    async cafeCut(place, time, herAvatar, eerie) {
+      const fw = $("#flashw"); fw.className = "on"; await sleep(700);
+      $("#herCard").innerHTML = herAvatar;
+      const s1 = document.getElementById("sign1"), s2 = document.getElementById("sign2");
+      if (s1) s1.textContent = place.length > 22 ? place.slice(0, 21) + "…" : place;
+      if (s2) s2.textContent = "♡ " + time.split("·").pop().trim() + " ♡";
+      document.body.classList.toggle("eerie", !!eerie);
+      this.set("meet"); await sleep(250); fw.className = "";
+    },
+    leaveCafe() { document.body.classList.remove("eerie"); },
+  };
+  window.Scene = Scene;
+})();

@@ -48,6 +48,7 @@
       splash: () => { noise(1.2, 0.35, 0, 150, 2500); tone(90, 1.2, "sine", 0.2, 0, -50); },
       sting: () => { noise(1.4, 0.4, 0, 100, 6000); [110, 116.5, 155, 233].forEach((f) => tone(f, 2.2, "sawtooth", 0.07, 0, -30)); },
       thud: () => { tone(60, 0.18, "sine", 0.35); tone(55, 0.2, "sine", 0.25, 0.22); },
+      cheer: () => { [392, 523, 659].forEach((f, i) => tone(f, 0.18, "triangle", 0.12, i * 0.08)); },
       win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.5, "triangle", 0.1, i * 0.12)); },
       lose: () => { tone(220, 0.5, "sine", 0.12, 0, -110); },
     };
@@ -148,6 +149,7 @@
   setInterval(tickClock, 5000);
 
   function atmosphere(d) {
+    document.body.dataset.stage = S.stage;
     document.body.classList.toggle("glitch", !!(d && d.meet.glitch && S.stage === "meet"));
     clockFrozen = d && d.id === "delia" && (S.stage === "meet" || S.stage === "decide") ? "2:47" : null;
     tickClock();
@@ -161,7 +163,7 @@
   const SNACKS = ["pancakes", "spicy ramen", "gas station sushi", "cold pizza"];
   const TRAITS = ["I reply to texts 3 days late", "I talk to my plants", "I've never finished a TV show", "I laugh at my own jokes first"];
   function renderIntro() {
-    S.stage = "intro"; atmosphere(null); renderLives();
+    S.stage = "intro"; Scene.set("hand"); Scene.leaveCafe(); atmosphere(null); renderLives();
     setScreen(`<div class="scroll"><div class="intro">
       <h1>Find your <em>forever</em> person.</h1>
       <p>Last Seen matches you with real singles near you. Probably real. Set up your profile, then start swiping.</p>
@@ -196,7 +198,7 @@
 
   // STAGE 1: SWIPE
   function renderSwipe() {
-    const d = cur(); S.stage = "swipe"; atmosphere(d);
+    const d = cur(); S.stage = "swipe"; Scene.set("hand"); Scene.leaveCafe(); atmosphere(d);
     setScreen(`<div class="deck"><div class="card" id="card">
         <div class="pic" id="pic">${avatar(d)}<div class="stamp yes">DATE</div><div class="stamp no">SKIP</div>
           <div class="name"><b>${esc(d.name)}</b> <span>${d.age}</span><small>📍 ${esc(d.distance)} · ${esc(d.lastActive)}</small></div></div>
@@ -233,7 +235,7 @@
       <button class="link" id="prof">Profile</button></div>`;
   }
   function renderText() {
-    const d = cur(); S.stage = "text"; atmosphere(d);
+    const d = cur(); S.stage = "text"; Scene.set("text"); atmosphere(d);
     setScreen(`${chatHead(d, "You matched! 💘")}
       <div class="scroll" id="logwrap"><div class="log" id="log"></div></div>
       <div class="choices" id="choices"></div>
@@ -267,7 +269,7 @@
       Sfx.play("ping");
     }
   }
-  function meSays(text) { S.chat.push({ who: "me", text }); addMsg(esc(text), "msg me"); Sfx.play("send"); }
+  function meSays(text) { S.chat.push({ who: "me", text }); addMsg(esc(text), "msg me"); Sfx.play("send"); Scene.tap(); }
 
   // voice notes: waveform + live captions; replay re-reads the CURRENT recording (it can change)
   function addVoice(d, id, container) {
@@ -337,7 +339,7 @@
 
   // STAGE 3: MEET
   function renderMeet() {
-    const d = cur(); S.stage = "meet"; atmosphere(d);
+    const d = cur(); S.stage = "meet"; Scene.set("meet"); atmosphere(d);
     const m = d.meet;
     const cls = d.id === "juniper" ? "ripple" : d.id === "priya" ? "flicker" : "";
     setScreen(`<div class="scene ${cls}" style="position:relative"><small>${esc(m.time)}</small><h2>${esc(m.place)}</h2></div>
@@ -448,7 +450,7 @@
   }
 
   function renderWin(d) {
-    S.stage = "end"; atmosphere(null); Sfx.heart(false); Sfx.play("win");
+    S.stage = "end"; Scene.set("hand"); Scene.leaveCafe(); atmosphere(null); Sfx.heart(false); Sfx.play("win");
     setScreen(`<div class="scroll end win"><div class="end win">
       <p class="muted" style="font-size:12px;letter-spacing:1px;text-transform:uppercase">💍 It's a match. Forever.</p>
       <div class="portrait">${avatar(d)}</div>
@@ -458,7 +460,7 @@
     $("#again").onclick = () => Game.newRun();
   }
   function renderEaten(d) {
-    S.stage = "end"; atmosphere(null);
+    S.stage = "end"; Scene.set("hand"); Scene.leaveCafe(); atmosphere(null);
     setScreen(`<div class="scroll end dead" style="background:#0c0a0e"><div class="end dead">
       <p style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#7a6f80">Last seen: with ${esc(d.name)}</p>
       <h2>${esc(d.lose.title)}</h2>
@@ -468,7 +470,7 @@
     $("#again").onclick = () => Game.newRun();
   }
   function renderAlone() {
-    S.stage = "end"; atmosphere(null); Sfx.heart(false); Sfx.play("lose");
+    S.stage = "end"; Scene.set("hand"); Scene.leaveCafe(); atmosphere(null); Sfx.heart(false); Sfx.play("lose");
     setScreen(`<div class="scroll"><div class="end">
       <h2>Out of lives. Single forever.</h2>
       <p>You walked away from everyone. Some of them would have eaten you. Some of them really, really wouldn't have.</p>
@@ -482,12 +484,10 @@
     S,
     newRun() {
       closeSheet(); Sfx.heart(false);
-      let lineup = shuffle(window.DATES);
-      // Fairness: at least one human among the first three profiles.
-      if (!lineup.slice(0, 3).some((d) => d.human)) {
-        const hi = lineup.findIndex((d, i) => i >= 3 && d.human), slot = Math.floor(Math.random() * 3);
-        [lineup[slot], lineup[hi]] = [lineup[hi], lineup[slot]];
-      }
+      // First three profiles: exactly 2 monsters + 1 human (a careful player can always win). Rest shuffled.
+      const hum = shuffle(window.DATES.filter((d) => d.human)), mon = shuffle(window.DATES.filter((d) => !d.human));
+      const first = shuffle([hum[0], mon[0], mon[1]]);
+      const lineup = first.concat(shuffle(window.DATES.filter((d) => !first.includes(d))));
       Object.assign(S, { lineup, idx: 0, lives: START_LIVES, left: [], over: false });
       renderLives(); this.startDate();
     },
@@ -498,14 +498,21 @@
     },
     // Skip at ANY stage costs exactly 1 life. The 3rd skip ends the run.
     skip() {
-      if (S.over || S.stage === "intro" || S.stage === "end") return;
+      if (S.over || S.stage === "intro" || S.stage === "end" || S.stage === "cut") return;
       const d = cur(); Sfx.heart(false); closeSheet();
       S.lives -= 1; S.left.push(d); renderLives(true); toast("You left. −1 life 💔");
       if (S.lives <= 0) { S.over = true; Bridge.recordEnding({ outcome: "alone", dateName: d.name, human: d.human, left: S.left.map((x) => x.name) }); Bridge.askChatGPT(`I ran out of lives on Last Seen and ended up single forever. I walked away from ${S.left.map((x) => x.name).join(", ")}. Roast me gently, then invite me to try again.`); return renderAlone(); }
       S.idx = (S.idx + 1) % S.lineup.length;
       this.startDate();
     },
-    toText() { if (S.stage === "swipe") renderText(); },
+    async toText() {
+      if (S.stage !== "swipe") return;
+      const d = cur(); S.stage = "cut"; atmosphere(d);
+      setScreen(`<div class="matched"><p>It's a</p><h1>Match!</h1><div class="pair"><div>${avatar(d)}</div></div><p class="muted">You and ${esc(d.name)} liked each other.</p></div>`);
+      Sfx.play("win"); await sleep(1300);
+      await Scene.matchCut(S.player.name, d.name, (n) => Sfx.play(n));
+      renderText();
+    },
     async ask(id) {
       if (S.busy || questionsLeft() <= 0) return;
       const d = cur(), q = d.text.questions.find((x) => x.id === id); if (!q) return;
@@ -520,7 +527,12 @@
       const reply = await liveReply("text", text); tw && tw.remove();
       await herSays([reply]); S.busy = false; renderChoices();
     },
-    toMeet() { if (S.stage === "text" && !S.busy && S.askedCount >= 1) renderMeet(); },
+    async toMeet() {
+      if (S.stage !== "text" || S.busy || S.askedCount < 1) return;
+      const d = cur(); S.stage = "cut"; atmosphere(d);
+      await Scene.cafeCut(d.meet.place, d.meet.time, avatar(d), d.meet.glitch);
+      renderMeet();
+    },
     async act(id) {
       if (S.busy) return;
       const d = cur(); S.busy = true; S.seen.add(id); $("#acts").innerHTML = ""; $("#move").disabled = true;
@@ -558,7 +570,7 @@
   };
 
   function renderMeetQuiet() {
-    const d = cur(), m = d.meet;
+    const d = cur(), m = d.meet; Scene.set("meet");
     const cls = d.id === "juniper" ? "ripple" : d.id === "priya" ? "flicker" : "";
     setScreen(`<div class="scene ${cls}" style="position:relative"><small>${esc(m.time)}</small><h2>${esc(m.place)}</h2></div>
       <div class="scroll meet" id="logwrap"><div class="log" id="log"><p class="nar">${esc(t(m.decide))}</p><p class="nar">You hesitate. Take another look around.</p></div></div>
@@ -569,8 +581,17 @@
   }
 
   // ─────────────── boot ───────────────
+  Scene.init();
+  function fit() {
+    const st = $("#stage"), full = document.body.classList.contains("full");
+    const s = Math.min(1, window.innerWidth / 420, full ? window.innerHeight / 720 : 1);
+    st.style.transform = s < 1 ? `scale(${s})` : ""; document.body.style.height = 720 * s + "px";
+    Bridge.notifyHeight && Bridge.notifyHeight(720 * s);
+  }
+  window.addEventListener("resize", fit); fit();
+  document.addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") Scene.tap(); });
   $("#mute").onclick = () => { const m = Sfx.toggle(); $("#mute").textContent = m ? "🔇" : "🔊"; caption(m ? "Sound off (captions stay on)" : "Sound on"); };
-  if (Bridge.canFullscreen()) $("#full").onclick = () => { document.body.classList.toggle("full"); Bridge.fullscreen(); };
+  if (Bridge.canFullscreen()) $("#full").onclick = () => { document.body.classList.toggle("full"); Bridge.fullscreen(); setTimeout(fit, 300); };
   else $("#full").classList.add("hidden");
   document.addEventListener("keydown", (e) => {
     if (S.stage !== "swipe" || e.target.tagName === "INPUT") return;

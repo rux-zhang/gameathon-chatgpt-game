@@ -14,7 +14,7 @@ and reacts in the chat when a run ends (creepy in-character text after being eat
 - 3 lives. Skip/Unmatch/Leave at ANY stage = exactly −1 life. 3rd skip ends the run.
 - Swipe left = skip. Swipe right = go to texting for free.
 - Kissing a monster ends the run immediately, even at full lives. Kissing a human wins.
-- Lineup is shuffled each run and always has a human in the first 3 profiles. Identities (`human: true/false`) are fixed.
+- Lineup is shuffled each run; the first 3 profiles are always exactly 2 monsters + 1 human. Identities (`human: true/false`) are fixed.
 - Every monster has 2+ discoverable clues across the 3 stages; every human has suspicious moments with findable explanations.
 - Every sound has a caption. PG-13: eerie and scary, no gore, nothing sexual (ChatGPT apps must suit all audiences).
 
@@ -23,7 +23,8 @@ and reacts in the chat when a run ends (creepy in-character text after being eat
 |---|---|
 | `widget/dates.js` | ALL content: 6 dates, profiles, texts, follow-ups, meet scenes, clues, endings, AI character sheets |
 | `widget/game.js` | engine: stages, lives, swipe, voice notes, scares, endings (`window.LastSeen` = test hook) |
-| `widget/index.html`, `style.css` | app shell + styling |
+| `widget/index.html`, `style.css` | app shell + phone-screen UI styling |
+| `widget/scene.js`, `scene.css` | pure-CSS 3D presentation: phone in hand (stage 1), room cutscene with 3D character (desk → "Yes! No way!" → bed), thumb-typing view (stage 2), dreamy cafe with 3D table (stage 3). Modes via `body[data-mode]` |
 | `widget/bridge.js` | the ONLY file that talks to ChatGPT (`window.openai`) or the network |
 | `lib/mcp.js` | zero-dependency MCP server: tools `start_game`, `date_reply`, `record_ending`; widget resource `ui://widget/last-seen.html` |
 | `lib/ai.js` | live date replies via OpenAI API (`OPENAI_API_KEY` env var, model `OPENAI_MODEL`, default gpt-4.1-mini), scripted fallback |

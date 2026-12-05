@@ -6,7 +6,8 @@ You want to meet your dream girl. Every profile belongs to a woman who is either
 Swipe, text, go on the date, then decide: **Kiss her**, or **Leave (−1 life)**. Kiss a human: happily ever after. Kiss a monster: she eats you.
 By the end of a date you should be staring at the Kiss button thinking, *"I really like her, but how did she know that?"*
 
-- 6 dates (3 human, 3 monster), shuffled every run, always with a human in the first three
+- 6 dates (3 human, 3 monster), shuffled every run; the first three are always 2 monsters + 1 human
+- Pure-CSS 3D: hold the phone, match → watch yourself cheer and flop onto your bed, thumb-type your texts, meet her in a dreamy cafe
 - 3 stages per match: swipe → text (3 questions, hidden follow-ups) → meet in person (talk, investigate, check your phone)
 - **ChatGPT plays the date live**: type your own message and she answers in character, keeping her secret
 - Voice notes you can replay (and sometimes they change...), captioned synth audio, UI that gets wrong in subtle ways
@@ -33,5 +34,5 @@ Without a key the game still works with scripted lines.
 - Skipping at swipe, text, and meet each removes exactly 1 life; the 3rd skip ends the run
 - Kissing a monster at full lives ends the run; kissing each human wins
 - Swipe right is free, swipe left costs a life
-- 2,000 shuffles: every lineup had a human in the first three
+- 2,000 shuffles: every lineup's first three were exactly 2 monsters + 1 human
 - Delia's voice note: after you drop the spoon, the replay contains the spoon and your own voice
