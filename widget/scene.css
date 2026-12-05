@@ -441,3 +441,15 @@ body.blink #vignette { animation: blinkv .5s ease-in-out; }
 /* stability: blur effects inside 3D-transformed layers flicker in Chrome; drop them */
 #rig *, #phone, .vn-choice, #placeTag, body[data-mode="meet"] #bar, .modal { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 #rig, #phone3d, #phone { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+
+/* ── team-drawn hands actually holding the phone (texting): the live app sits inside the drawn phone ── */
+#holdphone { position: absolute; left: -134px; top: -100px; width: 690px; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .5s; }
+body.has-hold[data-mode="text"] #holdphone { opacity: 1; }
+body.has-hold[data-mode="text"] #rig { left: 60px; top: 28px; width: 300px; height: 620px; transform: none; transition: none; }
+body.has-hold[data-mode="text"] #phone3d { background: #fff; box-shadow: none; border-radius: 27px; }
+body.has-hold[data-mode="text"] .ph-back, body.has-hold[data-mode="text"] .ph-side, body.has-hold[data-mode="text"] .ph-btn,
+body.has-hold[data-mode="text"] #hold, body.has-hold[data-mode="text"] #thumb, body.has-hold[data-mode="text"] #thumbL, body.has-hold[data-mode="text"] #phhands { display: none !important; }
+body.has-hold[data-mode="text"] #phone { inset: 0; border-radius: 27px !important; padding-bottom: 116px; background: #fff; }
+body.tapdip[data-mode="text"] #holdphone, body.tapdip.has-hold[data-mode="text"] #rig { animation: tapdip .2s ease-in-out; }
+@keyframes tapdip { 50% { translate: 0 3px; } }
+body.has-hold[data-mode="text"] #ceiling { filter: blur(2px) brightness(.8); }

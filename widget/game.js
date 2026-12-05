@@ -663,6 +663,7 @@
 
   // ─────────────── boot ───────────────
   Scene.init();
+  if (window.SCARE && window.SCARE.holdphone) document.body.classList.add("has-hold");
   function fit() {
     const st = $("#stage"), full = document.body.classList.contains("full");
     // Fill the screen: in a browser (or ChatGPT fullscreen) scale to the whole window; inline in ChatGPT, scale to the width.

@@ -150,6 +150,7 @@
         </div>`), stage.firstChild);
       const rig = $("#rig");
       rig.insertAdjacentHTML("beforeend", `<div id="hold">${HAND_HOLD}</div><div id="thumbL">${THUMB}</div><div id="thumb">${THUMB}</div>${window.SCARE && window.SCARE.hands ? `<img id="phhands" src="${window.SCARE.hands}" alt="">` : ""}`);
+      if (window.SCARE && window.SCARE.holdphone) stage.insertBefore(h(`<img id="holdphone" src="${window.SCARE.holdphone}" alt="">`), $("#rig").nextSibling);
       stage.insertAdjacentHTML("beforeend", `<div id="vignette"></div>`);
       stage.insertBefore(h(`<div id="ceiling">${CEIL_SVG}</div>`), $("#rig"));
       stage.insertAdjacentHTML("beforeend", `<div id="subs"></div><div id="flashw"></div><button id="skipcut" class="hidden">skip ›</button>`);
@@ -163,7 +164,7 @@
     // first-person thumb tap while typing
     tap() {
       if (this.mode !== "text") return;
-      const ph = $("#phhands"); if (ph) { ph.classList.remove("tap"); void ph.offsetWidth; ph.classList.add("tap"); }
+      document.body.classList.remove("tapdip"); void document.body.offsetWidth; document.body.classList.add("tapdip");
       this._side = !this._side;
       const t = $(this._side ? "#thumb" : "#thumbL"); t.classList.remove("tap"); void t.offsetWidth; t.classList.add("tap");
     },
