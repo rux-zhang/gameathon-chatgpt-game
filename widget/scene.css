@@ -438,3 +438,6 @@ body.cam-stand #world { transition: transform 1s cubic-bezier(.5,0,.2,1); }
 body.blink #vignette { animation: blinkv .5s ease-in-out; }
 @keyframes blinkv { 0%, 100% { background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0,0,0,.55) 100%); } 40% { background: #000; } }
 #stage { contain: paint; overflow: clip; }
+/* stability: blur effects inside 3D-transformed layers flicker in Chrome; drop them */
+#rig *, #phone, .vn-choice, #placeTag, body[data-mode="meet"] #bar, .modal { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+#rig, #phone3d, #phone { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
