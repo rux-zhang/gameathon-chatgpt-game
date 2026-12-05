@@ -32,8 +32,8 @@
       <div class="part torso">${box("", 48, 56, 26, { front: HOOD, back: HOOD_D, side: HOOD_D, top: HOOD, bottom: HOOD_D })}</div>
       <div class="part arm l">${box("", 14, 52, 14, { front: HOOD, side: HOOD_D, bottom: SKIN })}</div>
       <div class="part arm r">${box("", 14, 52, 14, { front: HOOD, side: HOOD_D, bottom: SKIN })}<i class="handglow"></i></div>
-      <div class="part leg l">${box("", 20, 56, 20, { front: JEANS, side: JEANS_D, bottom: "#eee" })}</div>
-      <div class="part leg r">${box("", 20, 56, 20, { front: JEANS, side: JEANS_D, bottom: "#eee" })}</div>
+      <div class="part leg l">${box("", 20, 30, 20, { front: JEANS, side: JEANS_D })}<div class="part shin">${box("", 18, 28, 18, { front: JEANS, side: JEANS_D, bottom: "#eee" })}<div class="part shoe">${box("", 20, 8, 26, { front: "#f2f2f2", side: "#d8d8d8", top: "#fff", bottom: "#333" })}</div></div></div>
+      <div class="part leg r">${box("", 20, 30, 20, { front: JEANS, side: JEANS_D })}<div class="part shin">${box("", 18, 28, 18, { front: JEANS, side: JEANS_D, bottom: "#eee" })}<div class="part shoe">${box("", 20, 8, 26, { front: "#f2f2f2", side: "#d8d8d8", top: "#fff", bottom: "#333" })}</div></div></div>
     </div></div>`;
   }
 
@@ -95,6 +95,24 @@
     <path d="M64 26 C72 22 82 24 86 30" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>
     <path d="M30 128 Q52 138 80 130" stroke="${INK}" stroke-width="2.2" fill="none" opacity=".5"/><path d="M34 140 Q54 146 76 140" stroke="${INK}" stroke-width="1.6" fill="none" opacity=".35"/>
   </svg>`;
+  // first-person hand resting palm-down on the table (fingers pointing away from you)
+  const TABLE_HAND = `<svg viewBox="0 0 200 330" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="thg" x1="0" x2="1"><stop offset="0" stop-color="${SK_S}"/><stop offset=".35" stop-color="${SK}"/><stop offset=".7" stop-color="${SK}"/><stop offset="1" stop-color="${SK_S}"/></linearGradient>
+    <linearGradient id="slv" x1="0" x2="1"><stop offset="0" stop-color="${SLEEVE_S}"/><stop offset=".5" stop-color="#4b5891"/><stop offset="1" stop-color="${SLEEVE_S}"/></linearGradient></defs>
+    <ellipse cx="104" cy="96" rx="80" ry="26" fill="rgba(70,30,15,.25)"/>
+    <path d="M44 330 L40 210 Q40 196 56 192 L150 186 Q166 188 166 204 L170 330Z" fill="url(#slv)" stroke="${INK}" stroke-width="3"/>
+    <path d="M40 214 Q102 200 166 206 L166 224 Q102 218 40 232Z" fill="${SLEEVE_S}" stroke="${INK}" stroke-width="2.4"/>
+    ${[[52, 70, 26, 74], [80, 52, 27, 86], [110, 50, 26, 86], [138, 64, 24, 72]].map(([x, y, w, h]) => `
+      <path d="M${x} ${y + h} L${x} ${y + 12} Q${x} ${y} ${x + w / 2} ${y} Q${x + w} ${y} ${x + w} ${y + 12} L${x + w} ${y + h}Z" fill="url(#thg)" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M${x + 5} ${y + 16} Q${x + 5} ${y + 5} ${x + w / 2} ${y + 5} Q${x + w - 5} ${y + 5} ${x + w - 5} ${y + 16} L${x + w - 5} ${y + 22} Q${x + w / 2} ${y + 26} ${x + 5} ${y + 22}Z" fill="${NAIL}" stroke="${INK}" stroke-width="1.6"/>
+      <path d="M${x + 5} ${y + h * 0.55} Q${x + w / 2} ${y + h * 0.62} ${x + w - 5} ${y + h * 0.55}" stroke="${INK}" stroke-width="1.6" fill="none" opacity=".45"/>`).join("")}
+    <path d="M46 140 Q44 116 56 110 L162 104 Q176 108 172 132 L166 196 Q104 206 46 200Z" fill="url(#thg)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    ${[[66, 118], [94, 112], [122, 112], [150, 118]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="4" fill="${SK_H}" opacity=".9"/>`).join("")}
+    <path d="M68 150 Q100 138 150 146" stroke="${SK_S}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".6"/>
+    <path d="M46 172 C26 160 14 138 18 118 C21 104 32 102 40 112 C48 124 52 140 58 152Z" fill="url(#thg)" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M20 118 C22 108 32 106 36 114 C38 122 30 126 24 124Z" fill="${NAIL}" stroke="${INK}" stroke-width="1.6"/>
+  </svg>`;
+
   const HAND_HOLD = `<div class="palm l">${PALM}</div><div class="palm r">${PALM}</div>`;
 
   const Scene = {
@@ -109,9 +127,9 @@
             <div class="table3d"><div class="ttop"></div><i class="tshadow"></i></div>
             <div class="plate"><i class="cake2"></i></div>
             <div class="cup far"><i class="rim"></i><i class="steam"></i></div>
-            <div class="myarm l"><i class="sleeve"></i><i class="hand"></i></div>
+            <div class="myarm l">${TABLE_HAND}</div>
             <div class="cup near"><i class="rim"></i><i class="steam"></i><i class="steam s2"></i></div>
-            <div class="myarm r"><i class="sleeve"></i><i class="hand"></i></div>
+            <div class="myarm r">${TABLE_HAND}</div>
             <div id="placeTag"></div>
           </div></div>
           ${guyHTML()}
@@ -144,16 +162,23 @@
       let skipped = false;
       const sk = $("#skipcut"); sk.classList.remove("hidden"); sk.onclick = () => (skipped = true);
       const wait = async (ms) => { const end = Date.now() + (FAST ? 5 : ms); while (!skipped && Date.now() < end) await new Promise((r) => setTimeout(r, 40)); };
-      $("#guy").className = "sit noanim"; void $("#guy").offsetWidth; this.set("room"); document.body.classList.add("zoomout");
+      $("#guy").className = "sit noanim"; document.body.classList.remove("chairback"); void $("#guy").offsetWidth; this.set("room"); document.body.classList.add("zoomout");
       await wait(60); document.body.classList.remove("zoomout");
       await wait(1100);
       this.setGuy("sit cheer"); sfx && sfx("cheer");
       this.subtitle(`${playerName}: "Yes! No way!"`, 2000);
       await wait(1900);
-      this.setGuy("stand"); await wait(600);
-      this.setGuy("walk1 walking"); await wait(1500);
-      this.setGuy("walk2 walking"); await wait(1300);
-      this.setGuy("lie"); await wait(1200);
+      document.body.classList.add("chairback"); this.setGuy("rise"); await wait(700);
+      this.setGuy("turn"); await wait(450);
+      const steps = setInterval(() => sfx && sfx("step"), 330);
+      this.setGuy("walk1 walking"); await wait(1400);
+      this.setGuy("walk2 walking"); await wait(1100);
+      clearInterval(steps);
+      this.setGuy("face"); await wait(450);
+      this.setGuy("bedsit"); sfx && sfx("creak"); await wait(800);
+      this.subtitle(`${playerName}: *flops back*`, 1000);
+      this.setGuy("lie"); sfx && sfx("flop"); await wait(1100);
+      document.body.classList.remove("chairback");
       this.subtitle(`${playerName}: "Okay. Be cool. Text ${herName}."`, 1700);
       await wait(1500);
       document.body.classList.add("zoomin"); await wait(900);

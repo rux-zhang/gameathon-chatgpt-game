@@ -53,6 +53,9 @@
       swell: () => { [261.6, 329.6, 392, 523.3].forEach((f, i) => tone(f, 3.2, "sine", 0.07, i * 0.12)); for (let i = 0; i < 14; i++) tone(1800 + Math.random() * 2400, 0.25, "sine", 0.04, 0.3 + i * 0.15); },
       triumph: () => { [523.3, 659.3, 784, 1046.5, 784, 1046.5, 1318.5].forEach((f, i) => tone(f, 0.45, "triangle", 0.12, i * 0.13)); [261.6, 329.6, 392].forEach((f) => tone(f, 2.4, "sine", 0.08, 0.9)); },
       sunset: () => { [392, 493.9, 587.3, 740].forEach((f, i) => tone(f, 3.5, "sine", 0.05, i * 0.5)); },
+      step: () => { noise(0.07, 0.12, 0, 120, 900); tone(70, 0.08, "sine", 0.12); },
+      creak: () => { tone(180, 0.5, "sawtooth", 0.03, 0, 60); noise(0.3, 0.05, 0, 400, 1600); },
+      flop: () => { noise(0.45, 0.22, 0, 80, 700); tone(60, 0.3, "sine", 0.18); },
       cheer: () => { [392, 523, 659].forEach((f, i) => tone(f, 0.18, "triangle", 0.12, i * 0.08)); },
       win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.5, "triangle", 0.1, i * 0.12)); },
       lose: () => { tone(220, 0.5, "sine", 0.12, 0, -110); },
@@ -319,22 +322,47 @@
   }
 
   // STAGE 3: MEET
+  // STAGE 3: MEET, visual-novel style: her lines pop up in a dialogue box, choices pop up on screen
   function renderMeet() {
     const d = cur(); S.stage = "meet"; Scene.set("meet"); atmosphere(d);
     const m = d.meet;
-    const cls = d.id === "naomi" ? "ripple" : d.id === "haneul" ? "flicker" : "";
-    setScreen(`<div class="scene ${cls}" style="position:relative"><small>${esc(m.time)}</small><h2>${esc(m.place)}</h2></div>
-      <div class="scroll meet" id="logwrap"><div class="log" id="log"></div></div>
-      <div class="choices" id="acts"></div>
-      <div class="foot"><button class="btn skip" id="skip">Leave · −1 life</button><button class="btn primary" id="move" disabled>💋 Kiss her</button></div>`);
-    $("#skip").onclick = () => Game.skip();
-    $("#move").onclick = () => Game.toDecide();
+    setScreen(`<div class="vn">
+      <div class="log hidden-log" id="log"></div>
+      <div class="vn-choices" id="acts"></div>
+      <div class="vn-box" id="vnbox" role="button" tabindex="0" aria-label="Next line">
+        <div class="vn-name" id="vnname"></div>
+        <div class="vn-text" id="vntext"></div>
+        <div class="vn-menu"><button id="vnhist">History</button><button id="phonebtn">Phone</button><button id="skip">Leave · −1 life</button><span class="vn-next" id="vnnext">▶</span></div>
+      </div></div>`);
+    $("#skip").onclick = (e) => { e.stopPropagation(); Game.skip(); };
+    $("#phonebtn").onclick = (e) => { e.stopPropagation(); openSheet("chat"); };
+    $("#vnhist").onclick = (e) => { e.stopPropagation(); openHistory(); };
     (async () => {
       S.busy = true;
+      await sceneLines([`~ ${m.place} · ${m.time}`]);
       await sceneLines(m.intro);
-      if (m.carry && S.asked.has(m.carry.needs)) { await sleep(700); await sceneLines([m.carry.line]); }
+      if (m.carry && S.asked.has(m.carry.needs)) await sceneLines([m.carry.line]);
       S.busy = false; renderActs();
     })();
+  }
+
+  // advance on tap / Enter / Space, or automatically after a while
+  let advance = null;
+  function waitAdvance(ms) {
+    if (FAST) return Promise.resolve();
+    return new Promise((res) => {
+      const done = () => { clearTimeout(tm); advance = null; res(); };
+      const tm = setTimeout(done, ms); advance = done;
+    });
+  }
+  document.addEventListener("click", (e) => { if (advance && e.target.closest("#vnbox") && !e.target.closest("button")) advance(); });
+  document.addEventListener("keydown", (e) => { if (advance && (e.key === "Enter" || e.key === " ") && e.target.tagName !== "INPUT") { e.preventDefault(); advance(); } });
+
+  async function typeInto(el, text) {
+    el.textContent = ""; let skip = false;
+    const sk = () => (skip = true); const box = $("#vnbox"); box && box.addEventListener("click", sk, { once: true });
+    for (let i = 1; i <= text.length; i++) { if (skip || FAST) { el.textContent = text; break; } el.textContent = text.slice(0, i); await sleep(18); }
+    box && box.removeEventListener("click", sk);
   }
 
   async function sceneLines(lines) {
@@ -343,12 +371,26 @@
       if (!$("#log") || S.token !== tok) return;
       const speaker = S.flags.has("swap") ? S.player.name : d.name;
       const line = t(raw), snd = sound(line);
-      if (snd) addMsg(esc(snd), "sndline");
-      else if (line.startsWith("~ ")) addMsg(esc(line.slice(2)), "nar");
-      else if (line.startsWith("> ")) addMsg(esc(line.slice(2)), "youSay");
-      else addMsg(`<b>${esc(speaker)}</b>${esc(line.replace(/^"|"$/g, ""))}`, "say");
-      await sleep(snd ? 1300 : Math.min(2200, 700 + line.length * 14));
+      let name = "", text = line, kind = "her";
+      if (snd) { kind = "snd"; text = snd; addMsg(esc(snd), "sndline"); }
+      else if (line.startsWith("~ ")) { kind = "nar"; text = line.slice(2); addMsg(esc(text), "nar"); }
+      else if (line.startsWith("> ")) { kind = "you"; name = S.player.name || "You"; text = line.slice(2); addMsg(esc(text), "youSay"); }
+      else { name = speaker; text = line.replace(/^"|"$/g, ""); addMsg(`<b>${esc(speaker)}</b>${esc(text)}`, "say"); }
+      const box = $("#vnbox"); if (!box) return;
+      box.className = "vn-box pop k-" + kind; void box.offsetWidth; box.classList.add("in");
+      $("#vnname").textContent = name; $("#vnname").style.display = name ? "" : "none";
+      $("#vnnext").style.visibility = "hidden";
+      await typeInto($("#vntext"), text);
+      if (S.token !== tok) return;
+      $("#vnnext").style.visibility = "visible";
+      await waitAdvance(snd ? 1600 : Math.min(6500, 2200 + text.length * 35));
     }
+  }
+
+  function openHistory() {
+    const sh = $("#sheet"); sh.classList.remove("hidden");
+    sh.innerHTML = `<div class="panel"><div class="ph"><b>History</b><button id="xs" aria-label="Close">×</button></div><div class="scroll"><div class="log">${$("#log").innerHTML}</div></div></div>`;
+    $("#xs").onclick = closeSheet; sh.onclick = (e) => { if (e.target === sh) closeSheet(); };
   }
 
   function renderActs() {
@@ -356,14 +398,15 @@
     const talks = m.talk.map((x, i) => ({ ...x, id: "talk" + i })).filter((x) => !S.seen.has(x.id));
     const looks = m.investigate.filter((x) => !S.seen.has(x.id));
     box.innerHTML = `
-      ${talks.length ? `<span class="sec-label">Talk</span><div class="acts">${talks.map((x) => `<button class="act talk" data-id="${x.id}">${esc(t(x.q))}</button>`).join("")}</div>` : ""}
-      ${looks.length ? `<span class="sec-label">Investigate</span><div class="acts">${looks.map((x) => `<button class="act look" data-id="${x.id}">${esc(x.label)}</button>`).join("")}</div>` : ""}
-      <div class="acts"><button class="act phone" id="phonebtn">Check your phone (profile + texts)</button></div>
-      ${S.said < MAX_SAY ? `<form class="own" id="own"><input id="ownq" maxlength="140" placeholder="Say something to ${esc(d.name)}…" autocomplete="off"/><button>Say</button></form>` : ""}`;
+      ${talks.map((x) => `<button class="act talk vn-choice" data-id="${x.id}">${esc(t(x.q))}</button>`).join("")}
+      ${looks.map((x) => `<button class="act look vn-choice" data-id="${x.id}">${esc(x.label)}</button>`).join("")}
+      ${S.said < MAX_SAY ? `<form class="own vn-own" id="own"><input id="ownq" maxlength="140" placeholder="Say something to ${esc(d.name)}…" autocomplete="off"/><button>Say</button></form>` : ""}
+      <button class="vn-choice kiss" id="move">💋 Kiss her</button>`;
+    box.classList.remove("show"); void box.offsetWidth; box.classList.add("show");
     box.querySelectorAll(".act[data-id]").forEach((b) => (b.onclick = () => Game.act(b.dataset.id)));
-    $("#phonebtn").onclick = () => openSheet("chat");
+    $("#move").onclick = () => Game.toDecide();
     const own = $("#own"); if (own) own.onsubmit = (e) => { e.preventDefault(); const v = $("#ownq").value.trim(); if (v) Game.sayOwn(v); };
-    $("#move").disabled = S.busy;
+    const nb = $("#vnnext"); if (nb) nb.style.visibility = "hidden";
   }
 
   // Phone sheet: her profile + full text history (voice notes replayable here)
@@ -516,15 +559,15 @@
     },
     async act(id) {
       if (S.busy) return;
-      const d = cur(); S.busy = true; S.seen.add(id); $("#acts").innerHTML = ""; $("#move").disabled = true;
-      if (id.startsWith("talk")) { const x = d.meet.talk[+id.slice(4)]; await sceneLines(["> " + x.q]); await sceneLines(x.a.map((l) => (l.startsWith("~") ? l : "~ " + l))); }
+      const d = cur(); S.busy = true; S.seen.add(id); $("#acts").innerHTML = "";
+      if (id.startsWith("talk")) { const x = d.meet.talk[+id.slice(4)]; await sceneLines(["> " + x.q]); await sceneLines(x.a.map((l) => (/^"[^"]+"$/.test(l) ? l : l.startsWith("~") ? l : "~ " + l))); }
       else { const x = d.meet.investigate.find((i) => i.id === id); if (x.flag) S.flags.add(x.flag); await sceneLines(x.lines); }
       if (d.id === "yuri" && S.seen.size >= 2 && !S.flags.has("swap")) { S.flags.add("swap"); await sceneLines(["~ Her name tag on the arcade card reads " + S.player.name.toUpperCase() + ". You don't remember giving it to her."]); }
       S.busy = false; renderActs();
     },
     async sayOwn(text) {
       if (S.busy || S.said >= MAX_SAY) return;
-      S.busy = true; S.said++; $("#acts").innerHTML = ""; $("#move").disabled = true;
+      S.busy = true; S.said++; $("#acts").innerHTML = "";
       await sceneLines(["> " + text]);
       const reply = await liveReply("meet", text);
       await sceneLines([reply]); S.busy = false; renderActs();
