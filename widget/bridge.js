@@ -1,54 +1,54 @@
-// Owner: Person C (ui branch). The only file that talks to ChatGPT (window.openai).
-// Outside ChatGPT (plain browser) it installs a mock so the game is testable anywhere.
+// The only file that talks to ChatGPT (window.openai) or the network.
+// Outside ChatGPT (plain browser) it uses /api/chat for live replies and a mock for everything else.
 (function () {
-  const inChatGPT = !!window.openai;
-  if (!inChatGPT) {
-    window.openai = {
-      toolOutput: {
-        gameId: "dev", trackName: "Local Test Loop", theme: "neon", speed: 5, traffic: 5, best: 0,
-        commentary: ["Lights out, rookie!", "Traffic's heavy tonight...", "Okay, okay, you can drive."],
-      },
-      callTool: async (name, args) => {
-        console.log("[mock] callTool", name, args);
-        return { structuredContent: { score: args.score, best: args.score, newRecord: true } };
-      },
-      sendFollowUpMessage: async (m) => console.log("[mock] followUp", m),
-      setWidgetState: (s) => console.log("[mock] widgetState", s),
-    };
-  }
+  const inChatGPT = !!(window.openai && typeof window.openai.callTool === "function");
+  const log = (...a) => console.log("[bridge]", ...a);
+
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 
   const Bridge = {
     inChatGPT,
-    // Level config from start_game. May arrive after load inside ChatGPT, hence onLevel().
-    getLevel() {
-      return window.openai.toolOutput || null;
-    },
-    onLevel(cb) {
-      const lvl = Bridge.getLevel();
-      if (lvl && lvl.gameId) cb(lvl);
-      window.addEventListener("openai:set_globals", (e) => {
-        const out = (e.detail && e.detail.globals && e.detail.globals.toolOutput) || window.openai.toolOutput;
-        if (out && out.gameId) cb(out);
-      });
-    },
-    async submitScore({ gameId, score, coins, crashedInto }) {
-      let res = null;
+
+    // Live in-character reply from ChatGPT/OpenAI. Returns a string, or null (caller falls back to scripted lines).
+    async askDate(payload) {
       try {
-        res = await window.openai.callTool("submit_score", { gameId, score, coins, crashedInto });
+        if (inChatGPT) {
+          const res = await withTimeout(window.openai.callTool("date_reply", payload), 15000);
+          const sc = res && (res.structuredContent || (res.result && res.result.structuredContent));
+          return (sc && sc.reply) || null;
+        }
+        const r = await withTimeout(
+          fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
+          15000
+        );
+        if (!r.ok) return null;
+        const j = await r.json();
+        return j.reply || null;
       } catch (e) {
-        console.warn("submit_score failed", e);
+        log("askDate failed", e && e.message);
+        return null;
       }
-      try {
-        window.openai.setWidgetState && window.openai.setWidgetState({ lastScore: score });
-      } catch {}
-      return (res && res.structuredContent) || null;
     },
+
+    // Tell the server + ChatGPT how the run ended, and let ChatGPT react in the chat.
+    async recordEnding(ending) {
+      if (!inChatGPT) return log("ending", ending);
+      try { await window.openai.callTool("record_ending", ending); } catch (e) { log("record_ending failed", e); }
+      try { window.openai.setWidgetState && window.openai.setWidgetState({ lastEnding: ending }); } catch {}
+    },
+
     async askChatGPT(prompt) {
+      if (!inChatGPT) return log("followUp", prompt);
+      try { await window.openai.sendFollowUpMessage({ prompt }); } catch (e) { log("followUp failed", e); }
+    },
+
+    canFullscreen() { return inChatGPT ? !!window.openai.requestDisplayMode : !!document.documentElement.requestFullscreen; },
+    async fullscreen() {
       try {
-        await window.openai.sendFollowUpMessage({ prompt });
-      } catch (e) {
-        console.warn("followUp failed", e);
-      }
+        if (inChatGPT) return await window.openai.requestDisplayMode({ mode: "fullscreen" });
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch (e) { log("fullscreen failed", e); }
     },
   };
   window.Bridge = Bridge;

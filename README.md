@@ -1,33 +1,37 @@
-# Neon Rush: OpenAI Gameathon (ChatGPT App)
+# LAST SEEN 💘🩸
 
-A car-dodging racer that runs inside ChatGPT. ChatGPT designs each track (theme, speed, traffic, trash talk) and reacts to your score.
+*A horror-comedy dating app that lives inside ChatGPT.*
 
-**Everyone: read `CLAUDE.md` first.** Your Claude reads it automatically.
+You want to meet your dream girl. Every profile belongs to a woman who is either human, or a monster pretending to be one.
+Swipe, text, go on the date, then decide: **Kiss her**, or **Leave (−1 life)**. Kiss a human: happily ever after. Kiss a monster: she eats you.
+By the end of a date you should be staring at the Kiss button thinking, *"I really like her, but how did she know that?"*
 
-## Join in 2 minutes
+- 6 dates (3 human, 3 monster), shuffled every run, always with a human in the first three
+- 3 stages per match: swipe → text (3 questions, hidden follow-ups) → meet in person (talk, investigate, check your phone)
+- **ChatGPT plays the date live**: type your own message and she answers in character, keeping her secret
+- Voice notes you can replay (and sometimes they change...), captioned synth audio, UI that gets wrong in subtle ways
+- After a loss, the game pays off every clue you missed
+
+## Play
+- Browser: **https://gameathon-chatgpt-game.vercel.app**
+- In ChatGPT (web): Plugins → **+** → Add custom MCP server → URL `https://gameathon-chatgpt-game.vercel.app/mcp`, auth None. Then say *"Open Last Seen."*
+
+## Run locally
 ```bash
 git clone https://github.com/rux-zhang/gameathon-chatgpt-game.git
 cd gameathon-chatgpt-game
-git checkout -b <your-branch>   # server | game | ui  (see CLAUDE.md)
-node dev-server.js              # no npm install needed, zero dependencies
+node dev-server.js                       # zero dependencies
+# OPENAI_API_KEY=sk-... node dev-server.js   # optional: live AI replies
 ```
-- http://localhost:3000 → play the widget in a browser (fake ChatGPT)
-- http://localhost:3000/mcp → MCP endpoint
+Open http://localhost:3000 (add `?fast=1` to skip all delays while testing).
 
-Merge into `main` small and often. Pull `main` before each chunk of work.
+## Live AI replies
+Set `OPENAI_API_KEY` in Vercel → Project → Settings → Environment Variables, then redeploy. Optional `OPENAI_MODEL` (default `gpt-4.1-mini`).
+Without a key the game still works with scripted lines.
 
-## Test inside ChatGPT
-1. Deploy: import this repo on vercel.com (no settings needed), or run `ngrok http 3000` locally.
-2. ChatGPT → Settings → Apps & Connectors → Advanced → turn on **Developer mode**.
-3. Create a connector with URL `https://<your-deploy>/mcp`, no auth.
-4. In a chat: "Let's race on Neon Rush, make me a snowy night track."
-
-## Layout
-```
-lib/mcp.js        MCP server (tools: start_game, submit_score; widget resource)  [Person A]
-api/mcp.js        Vercel entry for /mcp                                          [Person A]
-api/play.js       "/" serves the game as a normal web page                       [Person A]
-widget/game.js    the game itself                                                [Person B]
-widget/index.html, style.css, bridge.js   UI + window.openai glue                [Person C]
-dev-server.js     local server                                                   [anyone]
-```
+## Verified rules (headless browser test)
+- Skipping at swipe, text, and meet each removes exactly 1 life; the 3rd skip ends the run
+- Kissing a monster at full lives ends the run; kissing each human wins
+- Swipe right is free, swipe left costs a life
+- 2,000 shuffles: every lineup had a human in the first three
+- Delia's voice note: after you drop the spoon, the replay contains the spoon and your own voice

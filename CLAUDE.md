@@ -1,44 +1,42 @@
-# Gameathon project: Neon Rush (ChatGPT App game)
+# Gameathon project: LAST SEEN (ChatGPT App game)
 
-Team project, 4-hour deadline. Several people each run Claude on their own branch.
-**Stay inside the files you were assigned. Never rewrite files someone else owns.**
+Team project, 4-hour deadline. Several people/agents work on this repo at once.
+**Pull `main` before you start. Make small commits. Don't rewrite files you weren't asked to touch.**
 
-## What we're building
-A game that runs as a widget *inside ChatGPT* using the OpenAI Apps SDK (MCP server + HTML widget).
-Game: top-down car dodge racer. Steer left/right, dodge traffic, grab coins, speed ramps up until you crash.
-How ChatGPT is part of the game: ChatGPT designs each track (calls `start_game` with theme, speed, traffic,
-trash-talk lines) and reacts to your score as a hype race commentator, then offers a harder track.
+## What it is
+A horror-comedy dating app that runs as a widget inside ChatGPT (OpenAI Apps SDK: MCP server + HTML widget).
+Swipe → text (3 questions) → meet in person → Kiss her or Leave. Some matches are human, some are monsters pretending.
+Kiss a human = happily ever after (win). Kiss a monster = eaten (run over, even at full lives).
+ChatGPT's role: it plays the date LIVE when the player types their own message (character sheets in `widget/dates.js`),
+and reacts in the chat when a run ends (creepy in-character text after being eaten, wedding toast after a win).
 
-## Stack
-- Zero-dependency Node MCP server (`lib/mcp.js`), JSON-RPC over HTTP POST at `/mcp`. **Don't add npm deps unless truly needed.**
-- Widget = `widget/index.html` + `style.css` + `bridge.js` + `game.js`, inlined into one HTML string by the server
-- Hosting: Vercel (`vercel.json`), each branch gets a preview URL. Local: `node dev-server.js`
+## Rules that must never break (tests in the README)
+- 3 lives. Skip/Unmatch/Leave at ANY stage = exactly −1 life. 3rd skip ends the run.
+- Swipe left = skip. Swipe right = go to texting for free.
+- Kissing a monster ends the run immediately, even at full lives. Kissing a human wins.
+- Lineup is shuffled each run and always has a human in the first 3 profiles. Identities (`human: true/false`) are fixed.
+- Every monster has 2+ discoverable clues across the 3 stages; every human has suspicious moments with findable explanations.
+- Every sound has a caption. PG-13: eerie and scary, no gore, nothing sexual (ChatGPT apps must suit all audiences).
 
-## Ownership
-| Files | Owner | Branch |
-|---|---|---|
-| `lib/`, `api/` | Person A (server) | `server` |
-| `widget/game.js` | Person B (game) | `game` |
-| `widget/index.html`, `widget/style.css`, `widget/bridge.js` | Person C (ui) | `ui` |
-| `README.md`, deploy, ChatGPT testing, demo video | Person D (ship) | `main` |
+## Files
+| File | What |
+|---|---|
+| `widget/dates.js` | ALL content: 6 dates, profiles, texts, follow-ups, meet scenes, clues, endings, AI character sheets |
+| `widget/game.js` | engine: stages, lives, swipe, voice notes, scares, endings (`window.LastSeen` = test hook) |
+| `widget/index.html`, `style.css` | app shell + styling |
+| `widget/bridge.js` | the ONLY file that talks to ChatGPT (`window.openai`) or the network |
+| `lib/mcp.js` | zero-dependency MCP server: tools `start_game`, `date_reply`, `record_ending`; widget resource `ui://widget/last-seen.html` |
+| `lib/ai.js` | live date replies via OpenAI API (`OPENAI_API_KEY` env var, model `OPENAI_MODEL`, default gpt-4.1-mini), scripted fallback |
+| `api/*.js` | Vercel entry points: `/mcp`, `/api/chat`, `/` (play in browser) |
+| `dev-server.js` | local: `node dev-server.js` → http://localhost:3000 (`?fast=1` skips delays) |
 
-## Contract (change only with the whole team's agreement)
-### `start_game` → structuredContent
-`{ gameId, trackName, theme: "neon"|"desert"|"snow"|"night"|"retro", speed: 1-10, traffic: 1-10, commentary: string[], seed, best }`
-Tool `_meta["openai/outputTemplate"] = "ui://widget/game.html"`
+## Adding a date
+Copy one object in `widget/dates.js`. Line formats are documented at the top of that file
+(`~ ` narration, `> ` you, `[snd:NAME] caption`, `[voice:ID]`, `[photo] caption`, `{name} {snack} {trait}`).
+Monsters need `lose: { title, scare[], clues[] }`; humans need `win: { title, text }`. Both need `reveal` and `ai`.
 
-### `submit_score` input
-`{ gameId, score, coins?, crashedInto? }` → structuredContent `{ score, coins, best, newRecord, track, crashedInto }`
-
-### Widget API (from bridge.js, the only file that touches window.openai)
-- `Bridge.onLevel(cb)`: cb(level) when start_game output arrives
-- `Bridge.submitScore({gameId, score, coins, crashedInto})` → result or null
-- `Bridge.askChatGPT(prompt)`: posts a follow-up message into the chat
-- In a plain browser, bridge.js installs a mock `window.openai`, so everything runs without ChatGPT.
-
-## Rules
-- Merge to `main` small and often (at least every 45 min). `git pull origin main` before each chunk.
-- The widget must always work at http://localhost:3000 with the mock.
-- Canvas is 360x480; keep it fitting ChatGPT's inline view. Support keyboard (←→/AD) and touch.
-- No secrets in the repo. No user data collection.
-- Code freeze 30 min before deadline: bug fixes only.
+## Rules for the team
+- No secrets in the repo. The API key lives only in Vercel env vars.
+- No npm dependencies unless truly needed.
+- Widget must keep working in a plain browser at http://localhost:3000.
+- Code freeze 30 min before the deadline: bug fixes only.

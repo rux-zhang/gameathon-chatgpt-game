@@ -1,30 +1,32 @@
-<!-- Owner: Person C (ui branch). Server inlines style.css, bridge.js, game.js at the markers. -->
+<!-- LAST SEEN widget shell. Server inlines style.css, dates.js, bridge.js, game.js at the markers. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Neon Rush</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Last Seen</title>
 <style>/*__STYLE__*/</style>
 </head>
 <body>
-<div id="app">
-  <div id="hud">
-    <div><span class="label">TRACK</span> <span id="track">Neon Rush</span></div>
-    <div><span class="label">SCORE</span> <span id="score">0</span></div>
-    <div><span class="label">BEST</span> <span id="best">0</span></div>
-  </div>
-  <div id="stage">
-    <canvas id="game" width="360" height="480"></canvas>
-    <div id="ticker"></div>
-    <div id="overlay">
-      <h1 id="ov-title">NEON RUSH</h1>
-      <p id="ov-text">Dodge traffic. Grab coins. Survive.</p>
-      <button id="ov-btn">START ENGINE</button>
-      <p class="hint">← → / A D to steer · tap or drag on mobile</p>
+<div id="phone">
+  <header id="bar">
+    <div id="status"><span id="clock">9:41</span><span id="signal">▂▄▆█ 5G 🔋</span></div>
+    <div id="appbar">
+      <div id="logo">last seen<span>·</span></div>
+      <div id="lives" aria-label="Lives"></div>
+      <div id="tools">
+        <button id="mute" title="Sound on/off" aria-label="Toggle sound">🔊</button>
+        <button id="full" title="Fullscreen" aria-label="Fullscreen">⤢</button>
+      </div>
     </div>
-  </div>
+  </header>
+  <main id="screen"></main>
+  <div id="caption" aria-live="polite"></div>
+  <div id="toast"></div>
+  <div id="sheet" class="hidden"></div>
+  <div id="fx" class="hidden"></div>
 </div>
+<script>/*__DATES__*/</script>
 <script>/*__BRIDGE__*/</script>
 <script>/*__GAME__*/</script>
 </body>
