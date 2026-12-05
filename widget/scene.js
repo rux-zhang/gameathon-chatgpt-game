@@ -149,7 +149,8 @@
           <div id="chair"></div>
         </div>`), stage.firstChild);
       const rig = $("#rig");
-      rig.insertAdjacentHTML("beforeend", `<div id="hold">${HAND_HOLD}</div><div id="thumbL">${THUMB}</div><div id="thumb">${THUMB}</div>`);
+      rig.insertAdjacentHTML("beforeend", `<div id="hold">${HAND_HOLD}</div><div id="thumbL">${THUMB}</div><div id="thumb">${THUMB}</div>${window.SCARE && window.SCARE.hands ? `<img id="phhands" src="${window.SCARE.hands}" alt="">` : ""}`);
+      stage.insertAdjacentHTML("beforeend", `<div id="vignette"></div>`);
       stage.insertBefore(h(`<div id="ceiling">${CEIL_SVG}</div>`), $("#rig"));
       stage.insertAdjacentHTML("beforeend", `<div id="subs"></div><div id="flashw"></div><button id="skipcut" class="hidden">skip ›</button>`);
       this.set("app");
@@ -162,6 +163,7 @@
     // first-person thumb tap while typing
     tap() {
       if (this.mode !== "text") return;
+      const ph = $("#phhands"); if (ph) { ph.classList.remove("tap"); void ph.offsetWidth; ph.classList.add("tap"); }
       this._side = !this._side;
       const t = $(this._side ? "#thumb" : "#thumbL"); t.classList.remove("tap"); void t.offsetWidth; t.classList.add("tap");
     },
@@ -186,11 +188,11 @@
       await wait(1800);
       cam("cam-stand"); sfx && sfx("creak"); await wait(900);
       const steps = setInterval(() => sfx && sfx("step"), 360);
-      cam("cam-walk", "walking"); await wait(2300);
+      cam("cam-walk", "walking"); await wait(2700);
       clearInterval(steps);
       cam("cam-bed"); await wait(700);
       this.subtitle(`${playerName}: *flops onto the bed*`, 1200);
-      cam("cam-fall"); sfx && sfx("flop"); await wait(1300);
+      cam("cam-fall", "blink"); sfx && sfx("flop"); await wait(1300);
       this.subtitle(`${playerName}: "Okay. Be cool. Text ${herName}."`, 1700);
       await wait(1600);
       sk.classList.add("hidden");
@@ -257,9 +259,22 @@
         await wait(320);
         sfx.music("stop"); k.classList.add("dread");          // dead silence. her face drains of color. she doesn't blink.
         await wait(950);
-        k.classList.add("monster", "strobe"); sfx.play("jumpscare"); sfx.play("screech");
-        await wait(140); k.classList.add("lunge");
-        await wait(230); k.classList.remove("strobe"); k.classList.add("black");
+        const SC = window.SCARE || {}, main = (SC.main || {})[d.id], fl = SC.flash || [];
+        if (main && !skipped) {
+          // her real face: subliminal flashes, then she lunges at the camera
+          const js = h(`<div class="kscare"><img alt=""></div>`); k.appendChild(js); const im = $("img", js);
+          const frame = (src, cls) => { im.src = src; js.className = "kscare on " + (cls || ""); };
+          sfx.play("jumpscare"); sfx.play("screech");
+          frame(fl[Math.floor(Math.random() * fl.length)] || main, "flash"); await wait(70);
+          frame(main, "hit"); await wait(420);
+          frame(fl[Math.floor(Math.random() * fl.length)] || main, "flash inv"); await wait(55);
+          frame(main, "hit lunge2"); sfx.play("jumpscare"); await wait(330);
+          js.remove(); k.classList.add("black");
+        } else {
+          k.classList.add("monster", "strobe"); sfx.play("jumpscare"); sfx.play("screech");
+          await wait(140); k.classList.add("lunge");
+          await wait(230); k.classList.remove("strobe"); k.classList.add("black");
+        }
         await wait(500); sfx.play("thud"); await wait(650); sfx.play("thud");
         await wait(900);
         show(`<p class="instinct">YOU SHOULD HAVE TRUSTED YOUR INSTINCTS.</p>`, "dark");

@@ -672,6 +672,7 @@
     Bridge.notifyHeight && Bridge.notifyHeight(720 * s);
   }
   window.addEventListener("resize", fit); fit();
+  window.addEventListener("scroll", () => { if (window.scrollY || window.scrollX) window.scrollTo(0, 0); });
   document.addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") Scene.tap(); });
   $("#mute").onclick = () => { const m = Sfx.toggle(); $("#mute").textContent = m ? "🔇" : "🔊"; caption(m ? "Sound off (captions stay on)" : "Sound on"); };
   if (Bridge.canFullscreen()) $("#full").onclick = () => { document.body.classList.toggle("full"); Bridge.fullscreen(); setTimeout(fit, 300); };

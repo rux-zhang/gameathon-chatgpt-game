@@ -283,7 +283,7 @@ body[data-mode="text"] #hold { opacity: 1; }
 #thumbL.tap { animation: tapL .26s ease-in-out; } #thumb.tap { animation: tapR .26s ease-in-out; }
 @keyframes tapL { 0%, 100% { transform: translateZ(16px) rotate(32deg); } 45% { transform: translateZ(22px) rotate(46deg) translateY(-46px); } }
 @keyframes tapR { 0%, 100% { transform: translateZ(16px) scaleX(-1) rotate(32deg); } 45% { transform: translateZ(22px) scaleX(-1) rotate(46deg) translateY(-46px); } }
-body[data-mode="text"] #rig { transform: translateY(18px) rotateX(18deg) scale(.9); }
+body[data-mode="text"] #rig { transform: translateY(-22px) rotateX(16deg) scale(.86); }
 
 /* ───────────── visual-novel date ───────────── */
 body[data-mode="meet"] #rig { left: 0 !important; top: 0 !important; width: 420px !important; height: 720px !important; }
@@ -406,3 +406,35 @@ body.bigscreen { margin: 0; background: radial-gradient(ellipse at 50% 30%, #2a1
 body.bigscreen #stage { flex: none; box-shadow: 0 0 80px rgba(255,59,107,.15); }
 .vn-choices { z-index: 3; } .vn-box { z-index: 2; }
 body.hasart .vn-choices { top: 120px !important; bottom: 300px !important; }
+
+/* ── team-art hands holding the phone (texting) ── */
+#phhands { position: absolute; left: -250px; width: 800px; bottom: -218px; transform: translateZ(30px); opacity: 0; transition: opacity .6s; pointer-events: none; filter: blur(.6px) drop-shadow(0 -6px 20px rgba(0,0,0,.45)); }
+body[data-mode="text"] #phhands { opacity: 1; }
+body[data-mode="text"] #hold, body[data-mode="text"] #thumb, body[data-mode="text"] #thumbL { display: none; }
+#phhands.tap { animation: hdip .22s ease-in-out; }
+@keyframes hdip { 50% { transform: translateZ(30px) translateY(5px) rotate(.4deg); } }
+
+/* ── jumpscare art ── */
+#kiss .kscare { position: absolute; inset: 0; z-index: 4; background: #000; opacity: 0; overflow: hidden; }
+#kiss .kscare.on { opacity: 1; }
+#kiss .kscare img { position: absolute; left: 50%; top: 50%; height: 100%; min-width: 100%; object-fit: cover; transform: translate(-50%, -50%) scale(1.05); }
+#kiss .kscare.flash img { filter: contrast(2) brightness(1.4) saturate(0); }
+#kiss .kscare.inv img { filter: invert(1) contrast(1.8); }
+#kiss .kscare.hit img { animation: hit .42s cubic-bezier(.2,1.8,.4,1) forwards, kshake .05s linear infinite; }
+#kiss .kscare.hit::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, transparent 30%, rgba(120,0,0,.55)); animation: kred .12s steps(1) infinite; }
+#kiss .kscare.lunge2 img { animation: lunge2 .33s cubic-bezier(.7,0,1,.6) forwards, kshake .04s linear infinite; }
+@keyframes hit { from { transform: translate(-50%, -50%) scale(1.35); } to { transform: translate(-50%, -50%) scale(1.08); } }
+@keyframes lunge2 { from { transform: translate(-50%, -50%) scale(1.1); } to { transform: translate(-50%, -48%) scale(3.2); filter: blur(4px) brightness(.6); } }
+
+/* ── more cinematic walk ── */
+#vignette { position: absolute; inset: 0; pointer-events: none; z-index: 4; opacity: 0; transition: opacity .6s;
+  background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0,0,0,.55) 100%); }
+body[data-mode="room"] #vignette { opacity: 1; }
+body.walking #world { filter: blur(1.2px); }
+body.walking #room { animation: headbob .38s ease-in-out infinite alternate, roll 1.52s ease-in-out infinite; }
+@keyframes roll { 0%, 100% { rotate: -.8deg; } 50% { rotate: .8deg; } }
+body.cam-walk #world { transition: transform 2.7s cubic-bezier(.45,.05,.55,.95), filter .3s; }
+body.cam-stand #world { transition: transform 1s cubic-bezier(.5,0,.2,1); }
+body.blink #vignette { animation: blinkv .5s ease-in-out; }
+@keyframes blinkv { 0%, 100% { background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0,0,0,.55) 100%); } 40% { background: #000; } }
+#stage { contain: paint; overflow: clip; }
