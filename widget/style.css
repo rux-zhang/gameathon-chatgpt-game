@@ -218,3 +218,4 @@ body[data-mode="meet"] .scene h2 { font-size: 16px; } body[data-mode="meet"] .me
 .mcard ul { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; } .mcard li { font-size: 14px; line-height: 1.45; color: #333; }
 .mcard .btn { width: 100%; }
 .howto { font-size: 13px; color: var(--pink); font-weight: 700; text-decoration: underline; align-self: center; }
+.audio-note { background: linear-gradient(90deg, #fff0f4, #fff6ec); border: 1.5px solid #ffc2d2; border-radius: 12px; padding: 9px 12px; font-size: 13.5px; line-height: 1.4; color: #6a2445; margin-bottom: 12px; animation: pop .4s; }

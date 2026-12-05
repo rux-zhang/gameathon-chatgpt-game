@@ -183,7 +183,7 @@
     </div></div>`);
     const showRules = () => {
       const m = document.createElement("div"); m.className = "modal";
-      m.innerHTML = `<div class="mcard"><h2>How to play <span>#wifedat?</span></h2>
+      m.innerHTML = `<div class="mcard"><div class="audio-note">🔊 <b>Turn your sound on!</b> Music, voice notes and the scares are a big part of it. Headphones recommended.</div><h2>How to play <span>#wifedat?</span></h2>
         <ul><li>❤️ <b>3 lives.</b> Skipping someone at any point costs 1 life. Lose all 3 and you die alone.</li>
         <li>💬 <b>Match → text → date.</b> Ask her 3 questions, then meet in person.</li>
         <li>💋 <b>Every date ends in a kiss.</b> Human? Happily ever after. Monster? She eats you.</li>
