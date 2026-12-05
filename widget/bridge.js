@@ -30,6 +30,25 @@
       }
     },
 
+    // AI voice for a voice-note line. Returns a playable URL or null.
+    async speak(text, voice, style) {
+      const key = voice + "|" + text; Bridge._tts = Bridge._tts || {};
+      if (Bridge._tts[key]) return Bridge._tts[key];
+      const p = (async () => {
+        try {
+          if (inChatGPT) {
+            const res = await withTimeout(window.openai.callTool("voice_line", { text, voice, style }), 20000);
+            const sc = res && (res.structuredContent || (res.result && res.result.structuredContent));
+            return sc && sc.audio ? "data:audio/mpeg;base64," + sc.audio : null;
+          }
+          const r = await withTimeout(fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, voice, style }) }), 20000);
+          if (r.status !== 200) return null;
+          return URL.createObjectURL(await r.blob());
+        } catch (e) { log("speak failed", e && e.message); return null; }
+      })();
+      Bridge._tts[key] = p; return p;
+    },
+
     // Tell the server + ChatGPT how the run ended, and let ChatGPT react in the chat.
     async recordEnding(ending) {
       if (!inChatGPT) return log("ending", ending);

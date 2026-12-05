@@ -27,15 +27,15 @@
           { id: "couch", q: "So what's the couch situation? 🛋️", a: ["it's a green velvet sectional. it's gorgeous. it is currently living in my building's lobby like a squatter", "the delivery guys left it at the bottom. cowards"] },
           { id: "lie", q: "Two truths and a lie... which one's the lie?", a: ["ha. 'I live alone' is the lie", "I live with 4 roommates. they're very small, very loud, and none of them have jobs"], unlocks: "roommates" },
           { id: "roommates", hidden: true, q: "Wait. 4 tiny loud jobless roommates??", a: ["I'll explain in person. you'll either love it or run", "also do you own long sleeves. asking for safety reasons"] },
-          { id: "thurs", q: "Free Thursday night?", a: ["can't 😩 I have to feed them at midnight. and again at 3am", "they get SO hungry", "saturday though?? meet me at the laundromat 👀"] },
+          { id: "thurs", q: "Free Thursday night?", a: ["can't 😩 I have to feed them at midnight. and again at 3am", "they get SO hungry", "saturday though?? there's a greenhouse café with the best cake 👀"] },
           { id: "type", q: "What's your type?", a: ["tall enough to reach a top shelf, short enough to never mention it", "bonus points if you can lift 'one end'"] },
         ],
       },
       meet: {
-        place: "Spin City 24h Laundromat", time: "Saturday · 11:10 PM",
+        place: "The Greenhouse Café", time: "Saturday · 9:10 PM",
         intro: [
-          "~ Amara is sitting on a humming dryer, swinging her legs, folding something tiny.",
-          "~ It's warm in here. She's wearing a huge sweater with the sleeves pulled all the way down over her hands.",
+          "~ Rain on the glass roof, fairy lights in the ivy. Amara is lounging in her chair with a cup of flower tea like she owns the place.",
+          "~ It's warm in here. Her jacket sleeves are pulled all the way down over her hands.",
           "You came! Okay, real talk, how many flights of stairs can you do carrying something heavy? Hypothetically. And also not hypothetically.",
         ],
         carry: { needs: "roommates", line: "~ She glances at your T-shirt. \"No long sleeves. Brave. Okay.\"" },
@@ -44,8 +44,8 @@
           { q: "Tell me about your roommates.", a: ["\"They're babies. They need me every three hours, all night. I haven't slept since March.\"", "~ She shows you her dark circles like they're a medal."] },
         ],
         investigate: [
-          { id: "arms", label: "Look at her arms", lines: ["~ Her sleeve rides up when she reaches for the lint trap. Dozens of thin red scratches, some fresh, some healing.", "~ She sees you looking and yanks the sleeve back down. \"It's fine. It's normal. It's a phase.\""] },
-          { id: "dryer", label: "Peek into the dryer she's guarding", lines: ["~ Tiny fleece blankets. A dozen of them. Covered in fur.", "~ A tote bag next to it: a thumb-sized baby bottle and a tin labeled KITTEN MILK REPLACER · RIVERSIDE ANIMAL RESCUE."] },
+          { id: "arms", label: "Look at her arms", lines: ["~ Her sleeve rides up when she reaches for her tea. Dozens of thin red scratches, some fresh, some healing.", "~ She sees you looking and yanks the sleeve back down. \"It's fine. It's normal. It's a phase.\""] },
+          { id: "dryer", label: "Peek into her tote bag", lines: ["~ Tiny fleece blankets. A dozen of them. Covered in fur.", "~ A tote bag next to it: a thumb-sized baby bottle and a tin labeled KITTEN MILK REPLACER · RIVERSIDE ANIMAL RESCUE."] },
           { id: "phone", label: "Ask to see her phone wallpaper", lines: ["~ Four kittens asleep in a laundry basket, one of them on its back like a tiny drunk.", "\"Meatball, Gravy, Lasagna, and Kevin.\" She points at the drunk one. \"Kevin is the problem.\""] },
         ],
       },
@@ -75,7 +75,8 @@
       photos: ["📷 Me in the reading nook at 3 AM", "📷 The same window booth in every photo", "📷 Someone sitting across from me, cropped out at the neck"],
       voiceNotes: {
         vn1: {
-          label: "0:09",
+          label: "0:09", voice: "shimmer",
+          style: "A sweet, flirty young woman leaving a voice note in a quiet café at 3 AM. Soft and breathy, warm, and just a little too familiar, like she already knows him.",
           lines: ["[snd:bell] 🔔 A bell over a door jingles.", "Hiiii, it's Asha. Come see me at Moonlite tonight. Window booth.", "[snd:clatter] 🍽️ Cups clatter in the background.", "I'll save you a spoon."],
           extra: { flag: "spoon", at: 3, lines: ["[snd:clink] 🥄 A spoon hits a tile floor.", "YOU: \"...Did you hear that?\"", "\"I always hear it.\""] },
         },
@@ -195,27 +196,27 @@
         ],
       },
       meet: {
-        place: "Glow Arcade", time: "Friday · 9:00 PM", glitch: true,
+        place: "Yuri's place, tea for two", time: "Friday · 9:00 PM", glitch: true,
         intro: [
-          "~ Yuri waves from the photo booth, holding a box of homemade cookies. She's wearing a jacket exactly like yours.",
+          "~ Yuri's room glows pink: a folding screen, a vanity mirror, a cake she baked herself. She's wearing a sweater exactly like yours.",
           "~ Not like yours. Yours. There's your coffee stain on the cuff.",
-          "Hi {name}!! Isn't this fun? We like all the same things!",
+          "Hi {name}!! Isn't this cozy? We like all the same things!",
         ],
-        carry: { needs: "food", line: "~ She opens the box. She baked {snack}. Somehow. \"Your favourite,\" she says. \"Ours.\"" },
+        carry: { needs: "food", line: "~ Next to the cake: {snack}. She made it. Somehow. \"Your favourite,\" she says. \"Ours.\"" },
         talk: [
           { q: "Is that my jacket?", a: ["\"Our jacket!\" She laughs. Then you realize she laughed exactly the way you do.", "\"Twinning!\""] },
           { q: "Tell me something about you. Not me. You.", a: ["~ She opens her mouth. Closes it. Looks at you, carefully, like she's taking notes.", "\"I love {snack}, and {trait}.\" She beams. \"Your turn!\""] },
         ],
         investigate: [
-          { id: "booth", label: "Take photo booth pictures", lines: ["[snd:flash] 📸 Flash. Flash. Flash. Flash.", "~ The strip slides out. Frame 1: you and Yuri. Frame 2: she's copying your pose exactly.", "~ Frame 3: two of you. Both waving.", "~ Frame 4: one of you. Waving. It isn't you."] },
-          { id: "hockey", label: "Play air hockey", lines: ["~ Every time you move left, she moves left. Not after you. At the same time.", "~ The puck slides into your goal. She laughs. It's your laugh."] },
+          { id: "booth", label: "Look into the vanity mirror", lines: ["~ In the mirror: you, and Yuri, copying your pose exactly.", "~ You blink. Two of you. Both waving.", "~ You blink again. One of you. Waving. It isn't you."] },
+          { id: "hockey", label: "Reach for the cake", lines: ["~ You reach for your fork. She reaches for hers. Not after you. At the same time.", "~ You laugh. She laughs. It's your laugh."] },
           { id: "hand", label: "Ask which hand she writes with", lines: ["~ She looks at your hands first.", "\"This one,\" she says, and lifts the same hand as you. When you switch, she switches."] },
           { id: "lock", label: "Look at her notebook", lines: ["~ Psychology notes. Pages and pages. All about one subject.", "~ It's you. How you laugh. How you walk. Which hand you write with. Your front door, sketched from across the street."] },
         ],
       },
       lose: {
         title: "THERE CAN ONLY BE ONE OF YOU",
-        clues: ["Her bio was your favorite snack ({snack}) and your toxic trait. You told the app that, not her.", "She lived 0.1 km away and could see your street.", "The photo booth: frame 4 had one of you. It wasn't you.", "Her notebook was a study of you, down to your front door."],
+        clues: ["Her bio was your favorite snack ({snack}) and your toxic trait. You told the app that, not her.", "She lived 0.1 km away and could see your street.", "The vanity mirror showed one of you. It wasn't you.", "Her notebook was a study of you, down to your front door."],
       },
       reveal: "Yuri was a monster. She was never into the same things as you. She was turning into you.",
       ai: {
@@ -353,10 +354,10 @@
         ],
       },
       meet: {
-        place: "The Old Conservatory Hall", time: "Friday · 12:04 AM",
+        place: "The Old Parlour, Hotel Valentin", time: "Friday · 12:04 AM",
         intro: [
-          "~ A grand empty concert hall, one lamp lit on stage. Elena is at the piano, playing something soft and old. Her fingers never miss.",
-          "~ She stops the moment you enter, before you make a sound.",
+          "~ A candlelit parlour: damask wallpaper, a brass samovar, frost on the windows. Someone was just playing the piano in the corner.",
+          "~ Elena is already at your table, teacup in hand. She looked up the moment you entered, before you made a sound.",
           "You found it. I left the side door open. I couldn't exactly invite myself in. To your life, I mean.",
         ],
         carry: { needs: "come", line: "~ \"Have you thought about it?\" she asks quietly. \"Saying the words. 'Come in, Elena.' It's such a small thing.\"" },
@@ -365,14 +366,14 @@
           { q: "You're not drinking your wine.", a: ["~ The glass in front of her is full. It was full when you arrived.", "\"I'm savouring it,\" she says. Her eyes are on your neck, not the glass."] },
         ],
         investigate: [
-          { id: "mirror", label: "Look at the gilded mirror by the stage", lines: ["~ The mirror shows the piano. The lamp. You.", "~ The bench in front of the piano looks empty. The keys are moving on their own."] },
+          { id: "mirror", label: "Look at the dark window beside her", lines: ["~ The frosted window reflects the candles. The samovar. You.", "~ Her chair, in the reflection, is empty. Her teacup floats in the air, tilting, as if someone is drinking."] },
           { id: "locket", label: "Ask about her locket", lines: ["~ She opens it. A faded photo of a riverside village, people in long coats.", "~ Engraved inside, small: E. · 1887. \"My great-great-grandmother,\" she says, too quickly. \"Same name. Same face. Funny, isn't it?\""] },
           { id: "hand", label: "Touch her hand", lines: ["~ Cold as marble. No pulse at the wrist.", "~ She doesn't pull away. She just watches the vein in yours. \"Your heart's going very fast,\" she says softly. \"I like that.\""] },
         ],
       },
       lose: {
         title: "SHE WAS INVITED",
-        clues: ["She wouldn't come in without being invited: 'Come in, Elena.'", "The mirror showed the piano playing itself. No Elena on the bench.", "Her locket: E. · 1887. 'Same name. Same face.'", "She learned Clair de Lune 'the year it was published'."],
+        clues: ["She wouldn't come in without being invited: 'Come in, Elena.'", "The window reflected her teacup floating. No Elena in the chair.", "Her locket: E. · 1887. 'Same name. Same face.'", "She learned Clair de Lune 'the year it was published'."],
       },
       reveal: "Elena was a monster. She left her hometown about a hundred and thirty years ago.",
       ai: {

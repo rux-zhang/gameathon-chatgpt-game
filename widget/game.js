@@ -53,6 +53,7 @@
       swell: () => { [261.6, 329.6, 392, 523.3].forEach((f, i) => tone(f, 3.2, "sine", 0.07, i * 0.12)); for (let i = 0; i < 14; i++) tone(1800 + Math.random() * 2400, 0.25, "sine", 0.04, 0.3 + i * 0.15); },
       triumph: () => { [523.3, 659.3, 784, 1046.5, 784, 1046.5, 1318.5].forEach((f, i) => tone(f, 0.45, "triangle", 0.12, i * 0.13)); [261.6, 329.6, 392].forEach((f) => tone(f, 2.4, "sine", 0.08, 0.9)); },
       sunset: () => { [392, 493.9, 587.3, 740].forEach((f, i) => tone(f, 3.5, "sine", 0.05, i * 0.5)); },
+      screech: () => { tone(2400, 1.1, "sawtooth", 0.14, 0, -1900); tone(1700, 1.0, "square", 0.08, 0.05, 900); noise(1.2, 0.6, 0, 1500, 9000); },
       step: () => { noise(0.07, 0.12, 0, 120, 900); tone(70, 0.08, "sine", 0.12); },
       creak: () => { tone(180, 0.5, "sawtooth", 0.03, 0, 60); noise(0.3, 0.05, 0, 400, 1600); },
       flop: () => { noise(0.45, 0.22, 0, 80, 700); tone(60, 0.3, "sine", 0.18); },
@@ -60,6 +61,20 @@
       win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.5, "triangle", 0.1, i * 0.12)); },
       lose: () => { tone(220, 0.5, "sine", 0.12, 0, -110); },
     };
+    // ── background music: soft generative lo-fi (lofi) / dreamy date version (dreamy) ──
+    let bgmKind = null, bgmT = null, beat = 0;
+    const PROG = [[261.6, 329.6, 392, 493.9], [220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 349.2]];
+    function bgTick() {
+      const c = ac(); if (!c || muted || !bgmKind || mus) { beat++; return; }
+      const dreamy = bgmKind === "dreamy", ch = PROG[Math.floor(beat / 8) % 4];
+      if (beat % 8 === 0) { ch.forEach((f) => tone(f, dreamy ? 4.2 : 3.4, dreamy ? "sine" : "triangle", dreamy ? 0.022 : 0.018)); tone(ch[0] / 2, 0.9, "sine", 0.05); }
+      if (beat % 4 === 2 && !dreamy) tone(ch[0] / 2, 0.5, "sine", 0.035);
+      if (!dreamy && beat % 2 === 1) noise(0.04, 0.025, 0, 6000, 12000);
+      if (!dreamy && beat % 8 === 4) noise(0.12, 0.05, 0, 900, 4000);
+      if (Math.random() < (dreamy ? 0.35 : 0.45)) { const n = ch[Math.floor(Math.random() * 4)] * (dreamy ? 4 : 2); tone(n, dreamy ? 0.9 : 0.35, dreamy ? "sine" : "triangle", dreamy ? 0.02 : 0.025); }
+      beat++;
+    }
+    function bgm(kind) { bgmKind = kind; if (kind && !bgmT) bgmT = setInterval(bgTick, 430); if (!kind) { clearInterval(bgmT); bgmT = null; } }
     let mus = null;
     function music(kind) {
       const c = ac();
@@ -82,7 +97,7 @@
       mus = { g, osc, t };
     }
     return {
-      music,
+      music, bgm,
       play(name) { if (lib[name]) lib[name](); },
       heart(on) { clearInterval(hb); hb = null; if (on) { lib.thud(); hb = setInterval(() => lib.thud(), 1100); } },
       toggle() { muted = !muted; if (muted) this.heart(false); return muted; },
@@ -144,8 +159,10 @@
   function setScreen(html) { screen().innerHTML = html; screen().scrollTop = 0; }
 
   // INTRO: build your own profile (used for callbacks)
-  const SNACKS = ["pancakes", "spicy ramen", "gas station sushi", "cold pizza"];
-  const TRAITS = ["I reply to texts 3 days late", "I talk to my plants", "I've never finished a TV show", "I laugh at my own jokes first"];
+  const SNACKS = ["pancakes", "spicy ramen", "gas station sushi", "cold pizza", "matcha + cake", "late-night tacos", "cereal at 2 AM"];
+  const TRAITS = ["I reply to texts 3 days late", "I talk to my plants", "I've never finished a TV show", "I laugh at my own jokes first", "I fall in love way too fast", "I narrate my life like a movie", "I trust everyone immediately"];
+  const LOOKING = ["my soulmate", "someone who won't eat me", "pure chaos", "a plus-one for a wedding", "a 10/10, no notes"];
+  const VIBES = ["golden retriever", "black cat", "main character", "background NPC", "hopeless romantic"];
   function renderIntro() {
     S.stage = "intro"; Scene.set("app"); Scene.leaveCafe(); atmosphere(null); renderLives();
     setScreen(`<div class="scroll"><div class="intro">
@@ -157,10 +174,27 @@
       <div class="chips" id="snacks">${SNACKS.map((s) => `<button class="chip ${S.player.snack === s ? "on" : ""}" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>
       <label>Your toxic trait</label>
       <div class="chips" id="traits">${TRAITS.map((s) => `<button class="chip ${S.player.trait === s ? "on" : ""}" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>
-      <div class="rules"><b>How it works</b><br>❤️ You have 3 lives. Skipping someone, at any point, costs 1 life.<br>💬 Match, text her (3 questions), then meet in person.<br>💋 Every date ends in a kiss. If she's human: happily ever after. If she's a monster: she eats you. Leave before the kiss if something feels off.<br>🔍 Pay attention. Some of them aren't what they say they are.</div>
+      <label>Looking for</label>
+      <div class="chips" id="looking">${LOOKING.map((s) => `<button class="chip ${S.player.looking === s ? "on" : ""}" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+      <label>Your vibe</label>
+      <div class="chips" id="vibes">${VIBES.map((s) => `<button class="chip ${S.player.vibe === s ? "on" : ""}" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>
       <button class="btn primary" id="go">Start swiping</button>
+      <button class="howto" id="howto">How to play</button>
     </div></div>`);
-    ["snacks", "traits"].forEach((id) => $("#" + id).addEventListener("click", (e) => {
+    const showRules = () => {
+      const m = document.createElement("div"); m.className = "modal";
+      m.innerHTML = `<div class="mcard"><h2>How to play <span>#wifedat?</span></h2>
+        <ul><li>❤️ <b>3 lives.</b> Skipping someone at any point costs 1 life. Lose all 3 and you die alone.</li>
+        <li>💬 <b>Match → text → date.</b> Ask her 3 questions, then meet in person.</li>
+        <li>💋 <b>Every date ends in a kiss.</b> Human? Happily ever after. Monster? She eats you.</li>
+        <li>🔍 <b>Look for clues</b> in her profile, texts and the date. Leave before the kiss if something feels off.</li>
+        <li>✍️ Type your own messages: ChatGPT plays her live.</li></ul>
+        <button class="btn primary" id="gotit">Got it, let's date</button></div>`;
+      screen().appendChild(m); $("#gotit").onclick = () => { Sfx.unlock(); m.remove(); S.rulesSeen = true; };
+    };
+    $("#howto").onclick = showRules;
+    if (!S.rulesSeen) showRules();
+    ["snacks", "traits", "looking", "vibes"].forEach((id) => $("#" + id).addEventListener("click", (e) => {
       const b = e.target.closest(".chip"); if (!b) return;
       [...$("#" + id).children].forEach((c) => c.classList.remove("on")); b.classList.add("on");
     }));
@@ -169,6 +203,9 @@
       S.player.name = ($("#pname").value.trim() || "Sam").slice(0, 18);
       S.player.snack = ($("#snacks .on") || {}).dataset?.v || SNACKS[0];
       S.player.trait = ($("#traits .on") || {}).dataset?.v || TRAITS[0];
+      S.player.looking = ($("#looking .on") || {}).dataset?.v || LOOKING[0];
+      S.player.vibe = ($("#vibes .on") || {}).dataset?.v || VIBES[0];
+      Sfx.bgm("lofi");
       Game.newRun();
     };
   }
@@ -182,7 +219,7 @@
 
   // STAGE 1: SWIPE
   function renderSwipe() {
-    const d = cur(); S.stage = "swipe"; Scene.set("app"); Scene.leaveCafe(); atmosphere(d);
+    const d = cur(); S.stage = "swipe"; Scene.set("app"); if (S.player.name) Sfx.bgm("lofi"); Scene.leaveCafe(); atmosphere(d);
     setScreen(`<div class="deck"><div class="card" id="card">
         <div class="pic" id="pic">${avatar(d, "card")}<div class="stamp yes">DATE</div><div class="stamp no">SKIP</div>
           <div class="name"><b>${esc(d.name)}</b> <span>${d.age}</span><small>📍 ${esc(d.distance)} · ${esc(d.lastActive)}</small></div></div>
@@ -261,6 +298,7 @@
     const el = document.createElement("div"); el.className = "msg her voice";
     el.innerHTML = `<div class="row"><button aria-label="Play voice note">▶</button><div class="wave">${Array.from({ length: 22 }, () => `<i style="height:${30 + Math.random() * 70}%"></i>`).join("")}</div><span class="dur">${vn.label}</span></div><div class="tx"></div>`;
     container.appendChild(el);
+    if (!FAST) voiceLines(d, id).forEach((l) => { const sp = speechOf(d, id, l); if (sp) Bridge.speak(sp.text, sp.voice, sp.style); }); // prefetch
     const go = () => playVoice(d, id, el);
     $("button", el).onclick = go;
     const w = container.closest(".scroll"); if (w) w.scrollTop = w.scrollHeight;
@@ -271,6 +309,20 @@
     if (vn.extra && S.flags.has(vn.extra.flag)) lines.splice(vn.extra.at, 0, ...vn.extra.lines);
     return lines;
   }
+  function speechOf(d, id, raw) {
+    if (/^\[snd:/.test(raw)) return null;
+    const vn = d.voiceNotes[id];
+    if (raw.startsWith("YOU:")) return { text: raw.slice(4).trim().replace(/^"|"$/g, ""), voice: "echo", style: "A startled, nervous young man, recorded faintly from across a table." };
+    return { text: raw.replace(/^"|"$/g, ""), voice: vn.voice || "shimmer", style: vn.style || "" };
+  }
+  function playClip(url) {
+    return new Promise((res) => {
+      if (!url || Sfx.muted) return res(false);
+      const a = new Audio(url); let done = false; const fin = (ok) => { if (!done) { done = true; res(ok); } };
+      a.onended = () => fin(true); a.onerror = () => fin(false); setTimeout(() => fin(true), 9000);
+      a.play().catch(() => fin(false));
+    });
+  }
   async function playVoice(d, id, el) {
     if (el.classList.contains("playing")) return;
     el.classList.add("playing"); const tx = $(".tx", el); tx.innerHTML = ""; $("button", el).textContent = "■";
@@ -280,7 +332,10 @@
       if (snd) { div.className = "snd"; div.textContent = snd; }
       else if (raw.startsWith("YOU:")) { div.className = "you"; div.textContent = "🎙️ " + t(raw); caption(t(raw)); }
       else { div.textContent = "“" + t(raw) + "”"; caption(`${d.name}: ${t(raw)}`); }
-      tx.appendChild(div); await sleep(1500);
+      tx.appendChild(div);
+      const sp = !snd && !FAST ? speechOf(d, id, raw) : null;
+      const url = sp ? await Bridge.speak(sp.text, sp.voice, sp.style) : null;
+      if (!(url && (await playClip(url)))) await sleep(1500);
     }
     el.classList.remove("playing"); $("button", el).textContent = "▶";
     const r = document.createElement("button"); r.className = "replay"; r.textContent = "↻ Replay"; r.onclick = () => playVoice(d, id, el); el.appendChild(r);
@@ -324,7 +379,7 @@
   // STAGE 3: MEET
   // STAGE 3: MEET, visual-novel style: her lines pop up in a dialogue box, choices pop up on screen
   function renderMeet() {
-    const d = cur(); S.stage = "meet"; Scene.set("meet"); atmosphere(d);
+    const d = cur(); S.stage = "meet"; Scene.set("meet"); atmosphere(d); Sfx.bgm("dreamy");
     const m = d.meet;
     setScreen(`<div class="vn">
       <div class="log hidden-log" id="log"></div>
@@ -554,7 +609,7 @@
     async toMeet() {
       if (S.stage !== "text" || S.busy || S.askedCount < 1) return;
       const d = cur(); S.stage = "cut"; atmosphere(d);
-      await Scene.cafeCut(d.meet.place, d.meet.time, avatar(d, "bust"), d.meet.glitch);
+      await Scene.cafeCut(d.meet.place, d.meet.time, avatar(d, "bust"), d.meet.glitch, (window.DATE_ART || {})[d.id]);
       renderMeet();
     },
     async act(id) {
@@ -562,7 +617,7 @@
       const d = cur(); S.busy = true; S.seen.add(id); $("#acts").innerHTML = "";
       if (id.startsWith("talk")) { const x = d.meet.talk[+id.slice(4)]; await sceneLines(["> " + x.q]); await sceneLines(x.a.map((l) => (/^"[^"]+"$/.test(l) ? l : l.startsWith("~") ? l : "~ " + l))); }
       else { const x = d.meet.investigate.find((i) => i.id === id); if (x.flag) S.flags.add(x.flag); await sceneLines(x.lines); }
-      if (d.id === "yuri" && S.seen.size >= 2 && !S.flags.has("swap")) { S.flags.add("swap"); await sceneLines(["~ Her name tag on the arcade card reads " + S.player.name.toUpperCase() + ". You don't remember giving it to her."]); }
+      if (d.id === "yuri" && S.seen.size >= 2 && !S.flags.has("swap")) { S.flags.add("swap"); await sceneLines(["~ Her teacup has a name painted on it: " + S.player.name.toUpperCase() + ". It's your cup. From your kitchen."]); }
       S.busy = false; renderActs();
     },
     async sayOwn(text) {
@@ -581,8 +636,9 @@
     // Kissing a monster ends the run immediately, even at full lives. Kissing a human wins.
     async kiss() {
       if (S.over || S.stage !== "decide") return;
-      const d = cur(); S.over = true; Sfx.heart(false); closeSheet();
+      const d = cur(); S.over = true; Sfx.heart(false); closeSheet(); Sfx.bgm(null);
       await Scene.kiss({ d, photo: (window.PHOTOS || {})[d.id], human: d.human, playerName: S.player.name, sfx: Sfx });
+      Sfx.bgm("lofi");
       if (d.human) {
         Bridge.recordEnding({ outcome: "win", dateName: d.name, human: true });
         Bridge.askChatGPT(`I just married ${d.name} on #wifedat?! ${t(d.win.title)}. Give us a short, funny wedding toast.`);
@@ -609,8 +665,10 @@
   Scene.init();
   function fit() {
     const st = $("#stage"), full = document.body.classList.contains("full");
-    const s = Math.min(1, window.innerWidth / 420, full ? window.innerHeight / 720 : 1);
-    st.style.transform = s < 1 ? `scale(${s})` : ""; document.body.style.height = 720 * s + "px";
+    // Fill the screen: in a browser (or ChatGPT fullscreen) scale to the whole window; inline in ChatGPT, scale to the width.
+    const s = Bridge.inChatGPT && !full ? Math.min(1.25, window.innerWidth / 420) : Math.min(window.innerWidth / 420, window.innerHeight / 720);
+    st.style.transform = `scale(${s})`; document.body.style.height = (Bridge.inChatGPT && !full ? 720 * s : window.innerHeight) + "px";
+    document.body.classList.toggle("bigscreen", !Bridge.inChatGPT || full);
     Bridge.notifyHeight && Bridge.notifyHeight(720 * s);
   }
   window.addEventListener("resize", fit); fit();

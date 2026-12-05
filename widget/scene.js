@@ -74,6 +74,18 @@
     ${Array.from({ length: 14 }, (_, i) => `<circle class="bokeh" style="animation-delay:${(i * 0.7) % 5}s" cx="${(i * 67) % 420}" cy="${60 + ((i * 113) % 380)}" r="${8 + (i % 4) * 5}" fill="#fff" opacity=".35"/>`).join("")}
   </svg>`;
 
+  const CEIL_SVG = `<svg viewBox="0 0 420 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="cg" cx=".5" cy=".55" r=".75"><stop offset="0" stop-color="#3a3560"/><stop offset="1" stop-color="#15132a"/></radialGradient>
+    <radialGradient id="pg" cx=".5" cy=".9" r=".7"><stop offset="0" stop-color="#9fd0ff" stop-opacity=".35"/><stop offset="1" stop-color="#9fd0ff" stop-opacity="0"/></radialGradient></defs>
+    <rect width="420" height="720" fill="url(#cg)"/>
+    <rect width="420" height="720" fill="url(#pg)"/>
+    <circle cx="210" cy="250" r="46" fill="#2a2748" stroke="#4a4570" stroke-width="4"/><circle cx="210" cy="250" r="20" fill="#4a4570"/>
+    ${Array.from({ length: 22 }, (_, i) => `<path class="gstar" style="animation-delay:${(i * 0.37) % 3}s" transform="translate(${(i * 97) % 400 + 10} ${(i * 151) % 640 + 30}) scale(${0.5 + (i % 3) * 0.3})" d="M0 -8 L2 -2 8 -2 3 2 5 8 0 4 -5 8 -3 2 -8 -2 -2 -2Z" fill="#d6ffb0" opacity=".75"/>`).join("")}
+    <path d="M0 40 Q105 80 210 46 T420 50" stroke="#2b2845" stroke-width="2" fill="none"/>
+    ${Array.from({ length: 9 }, (_, i) => `<circle class="bulb" style="animation-delay:${i * 0.3}s" cx="${i * 52 + 4}" cy="${52 + Math.sin(i) * 12}" r="5" fill="#ffd68a"/>`).join("")}
+    <rect x="300" y="560" width="140" height="190" rx="4" fill="#5b2a3a" transform="rotate(-8 370 650)"/><text x="360" y="640" font-family="Arial" font-weight="900" font-size="16" fill="#ffcfa0" text-anchor="middle" transform="rotate(-8 370 650)">GT-R</text>
+  </svg>`;
+
   // ── hands ──
   // Hands drawn to match the girls' art: dark line art, soft cel shading, nails, knuckle creases.
   const INK = "#4a2618", SK = "#f2c4a2", SK_S = "#d89a78", SK_H = "#fde3cf", NAIL = "#f9d9cf", SLEEVE = "#3e4a7a", SLEEVE_S = "#2c3560";
@@ -122,6 +134,7 @@
       stage.insertBefore(h(`<div id="world">
           <div id="room" class="backdrop">${ROOM_SVG}</div>
           <div id="cafe" class="backdrop">${CAFE_SVG}</div>
+          <div id="dateBg" class="backdrop"></div>
           <div id="cafe3d"><div class="cam">
             <div id="herBody"><div class="her-img"></div><i class="her-light"></i></div>
             <div class="table3d"><div class="ttop"></div><i class="tshadow"></i></div>
@@ -137,6 +150,7 @@
         </div>`), stage.firstChild);
       const rig = $("#rig");
       rig.insertAdjacentHTML("beforeend", `<div id="hold">${HAND_HOLD}</div><div id="thumbL">${THUMB}</div><div id="thumb">${THUMB}</div>`);
+      stage.insertBefore(h(`<div id="ceiling">${CEIL_SVG}</div>`), $("#rig"));
       stage.insertAdjacentHTML("beforeend", `<div id="subs"></div><div id="flashw"></div><button id="skipcut" class="hidden">skip ›</button>`);
       this.set("app");
       const g = $("#guy"); g.className = "sit noanim";
@@ -162,35 +176,34 @@
       let skipped = false;
       const sk = $("#skipcut"); sk.classList.remove("hidden"); sk.onclick = () => (skipped = true);
       const wait = async (ms) => { const end = Date.now() + (FAST ? 5 : ms); while (!skipped && Date.now() < end) await new Promise((r) => setTimeout(r, 40)); };
-      $("#guy").className = "sit noanim"; document.body.classList.remove("chairback"); void $("#guy").offsetWidth; this.set("room"); document.body.classList.add("zoomout");
-      await wait(60); document.body.classList.remove("zoomout");
+      const B = document.body, cams = ["cam-seat", "cam-stand", "cam-walk", "cam-bed", "cam-fall", "walking", "cheering"];
+      const cam = (...c) => { cams.forEach((x) => B.classList.remove(x)); c.forEach((x) => B.classList.add(x)); };
+      // first person: you lower the phone at your desk
+      cam("cam-seat"); this.set("room");
       await wait(1100);
-      this.setGuy("sit cheer"); sfx && sfx("cheer");
+      cam("cam-seat", "cheering"); sfx && sfx("cheer");
       this.subtitle(`${playerName}: "Yes! No way!"`, 2000);
-      await wait(1900);
-      document.body.classList.add("chairback"); this.setGuy("rise"); await wait(700);
-      this.setGuy("turn"); await wait(450);
-      const steps = setInterval(() => sfx && sfx("step"), 330);
-      this.setGuy("walk1 walking"); await wait(1400);
-      this.setGuy("walk2 walking"); await wait(1100);
+      await wait(1800);
+      cam("cam-stand"); sfx && sfx("creak"); await wait(900);
+      const steps = setInterval(() => sfx && sfx("step"), 360);
+      cam("cam-walk", "walking"); await wait(2300);
       clearInterval(steps);
-      this.setGuy("face"); await wait(450);
-      this.setGuy("bedsit"); sfx && sfx("creak"); await wait(800);
-      this.subtitle(`${playerName}: *flops back*`, 1000);
-      this.setGuy("lie"); sfx && sfx("flop"); await wait(1100);
-      document.body.classList.remove("chairback");
+      cam("cam-bed"); await wait(700);
+      this.subtitle(`${playerName}: *flops onto the bed*`, 1200);
+      cam("cam-fall"); sfx && sfx("flop"); await wait(1300);
       this.subtitle(`${playerName}: "Okay. Be cool. Text ${herName}."`, 1700);
-      await wait(1500);
-      document.body.classList.add("zoomin"); await wait(900);
+      await wait(1600);
       sk.classList.add("hidden");
-      this.set("text"); document.body.classList.remove("zoomin");
+      cam(); this.set("text");
       $("#subs").classList.remove("show");
     },
 
     // Stage 2 → 3: dreamy fade into the cafe
-    async cafeCut(place, time, herAvatar, eerie) {
+    async cafeCut(place, time, herAvatar, eerie, art) {
       const fw = $("#flashw"); fw.className = "on"; await sleep(700);
       $("#herBody .her-img").innerHTML = herAvatar;
+      document.body.classList.toggle("hasart", !!art);
+      $("#dateBg").innerHTML = art ? `<img src="${art}" alt="">` : "";
       $("#placeTag").innerHTML = `<b>${place}</b><span>${time}</span>`;
       const s1 = document.getElementById("sign1"), s2 = document.getElementById("sign2");
       if (s1) s1.textContent = place.length > 22 ? place.slice(0, 21) + "…" : place;
@@ -241,11 +254,14 @@
       if (!human) {
         // MONSTER: sudden. freeze → distort → transform → lunge → black. Under a second.
         sfx.music("distort"); k.classList.add("freeze");
-        await wait(380);
-        k.classList.add("monster"); sfx.play("jumpscare");
-        await wait(160); k.classList.add("lunge");
-        await wait(260); k.classList.add("black"); sfx.music("stop");
-        await wait(1300);
+        await wait(320);
+        sfx.music("stop"); k.classList.add("dread");          // dead silence. her face drains of color. she doesn't blink.
+        await wait(950);
+        k.classList.add("monster", "strobe"); sfx.play("jumpscare"); sfx.play("screech");
+        await wait(140); k.classList.add("lunge");
+        await wait(230); k.classList.remove("strobe"); k.classList.add("black");
+        await wait(500); sfx.play("thud"); await wait(650); sfx.play("thud");
+        await wait(900);
         show(`<p class="instinct">YOU SHOULD HAVE TRUSTED YOUR INSTINCTS.</p>`, "dark");
         await wait(3000);
         sfx.play("paper");
@@ -281,7 +297,7 @@
       await new Promise((res) => { $(".kgo", k).onclick = res; if (FAST || skipped) setTimeout(res, FAST ? 5 : 600); });
       sfx.music("stop"); k.remove();
     },
-    leaveCafe() { document.body.classList.remove("eerie"); },
+    leaveCafe() { document.body.classList.remove("eerie", "hasart"); },
   };
   window.Scene = Scene;
 })();

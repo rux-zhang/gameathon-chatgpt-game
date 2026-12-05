@@ -212,3 +212,9 @@ body[data-mode="meet"] .scene { padding: 8px 14px; background: linear-gradient(9
 body[data-mode="meet"] .scene h2 { font-size: 16px; } body[data-mode="meet"] .meet .log { background: transparent; }
 .card .pic { aspect-ratio: auto !important; }
 .card .pic img { pointer-events: none; user-select: none; }
+.modal { position: absolute; inset: 0; z-index: 40; background: rgba(20,10,20,.55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 18px; animation: fade .3s; }
+.mcard { background: #fff; border-radius: 20px; padding: 20px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.35); animation: pop .3s; }
+.mcard h2 { font-size: 22px; margin-bottom: 10px; } .mcard h2 span { background: linear-gradient(90deg, var(--pink), var(--pink2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mcard ul { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; } .mcard li { font-size: 14px; line-height: 1.45; color: #333; }
+.mcard .btn { width: 100%; }
+.howto { font-size: 13px; color: var(--pink); font-weight: 700; text-decoration: underline; align-self: center; }
