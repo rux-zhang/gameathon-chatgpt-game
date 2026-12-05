@@ -41,7 +41,7 @@ body.full #stage { border-radius: 0; }
   box-shadow: inset 6px -4px 10px rgba(150,80,50,.22), -2px 4px 8px rgba(0,0,0,.25); }
 .hand-finger.f1 { top: 190px; } .hand-finger.f2 { top: 254px; } .hand-finger.f3 { top: 318px; } .hand-finger.f4 { top: 380px; height: 54px; }
 #thumb { opacity: 0; }
-#thumb::before { content: ""; position: absolute; right: -122px; bottom: -165px; width: 64px; height: 240px; border-radius: 32px 32px 26px 26px;
+#thumb::before { content: ""; position: absolute; right: -128px; bottom: -190px; width: 64px; height: 240px; border-radius: 32px 32px 26px 26px;
   transform-origin: 50% 100%; transform: translateZ(14px) rotate(-38deg); box-shadow: inset -8px -6px 14px rgba(150,80,50,.25), 0 8px 18px rgba(0,0,0,.3); transition: transform .14s; }
 #thumb.tap::before { animation: thumbtap .26s ease-in-out; }
 @keyframes thumbtap { 0% { transform: translateZ(14px) rotate(-38deg); } 45% { transform: translateZ(20px) rotate(-58deg) translateY(-70px); } 100% { transform: translateZ(14px) rotate(-38deg); } }
@@ -80,23 +80,10 @@ body.full #stage { border-radius: 0; }
 #chair::before { content: ""; position: absolute; inset: 0 0 34px 0; background: linear-gradient(180deg, #34343f, #22222a); border-radius: 18px 18px 8px 8px; box-shadow: inset 0 0 0 3px #44444f; }
 #chair::after { content: ""; position: absolute; left: 40px; bottom: 0; width: 12px; height: 36px; background: #1b1b22; box-shadow: -34px 30px 0 -4px #1b1b22, 34px 30px 0 -4px #1b1b22; }
 
-/* cafe 3D bits */
-#herCard { position: absolute; left: 50%; top: 40px; width: 150px; height: 180px; margin-left: -75px; border-radius: 50% 50% 42% 42%; overflow: hidden;
-  box-shadow: 0 0 0 5px #fff, 0 16px 40px rgba(220,110,140,.45); animation: floaty 4.5s ease-in-out infinite; transform-style: preserve-3d; }
-#herCard svg { width: 100%; height: 100%; display: block; }
-@keyframes floaty { 0%, 100% { transform: translateY(0) rotateY(-7deg); } 50% { transform: translateY(-6px) rotateY(7deg); } }
-.tbl { position: absolute; left: 40px; top: 248px; width: 340px; height: 16px; transform-style: preserve-3d; transform: rotateX(-34deg); filter: drop-shadow(0 10px 12px rgba(190,90,110,.35)); }
-.tbl > .box { left: 0; top: 0; }
-.mug, .cake { position: absolute; transform-style: preserve-3d; }
-.mug { width: 30px; height: 34px; } .m1 { transform: translate3d(60px, -34px, 40px) scale(1.4); } .m2 { transform: translate3d(250px, -34px, 36px) scale(1.4); }
-.cake { width: 40px; height: 18px; transform: translate3d(150px, -18px, -20px); }
-.steam { position: absolute; left: 8px; top: -18px; width: 12px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.75); filter: blur(4px); animation: steam 2.6s ease-in infinite; transform: translateZ(15px); }
-.steam.s2 { left: 14px; animation-delay: 1.2s; }
-@keyframes steam { 0% { opacity: 0; transform: translateZ(15px) translateY(6px) scale(.6); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateZ(15px) translateY(-30px) scale(1.4); } }
 .bulb { animation: twinkle 3s ease-in-out infinite; } .bokeh { animation: drift 7s ease-in-out infinite; }
 @keyframes twinkle { 0%, 100% { opacity: .95; } 50% { opacity: .45; } }
 @keyframes drift { 0%, 100% { transform: translateY(0); opacity: .25; } 50% { transform: translateY(-14px); opacity: .55; } }
-body.eerie #herCard { animation: floaty 4.5s ease-in-out infinite, eerie 5s steps(1) infinite; }
+body.eerie #herBody .her-img { animation: eerie 5s steps(1) infinite; }
 @keyframes eerie { 0%, 92%, 100% { filter: none; } 93% { filter: grayscale(1) contrast(1.6); transform: scaleX(-1); } 95% { filter: none; } }
 
 /* overlays */
@@ -110,8 +97,10 @@ body.eerie #herCard { animation: floaty 4.5s ease-in-out infinite, eerie 5s step
 
 /* ───── MODES ───── */
 /* 1. hand: first person at the desk, phone held like a real phone */
-body[data-mode="hand"] #world { filter: blur(7px) brightness(.75); transform: scale(1.25); }
-body[data-mode="hand"] #rig { transform: translateY(14px) rotateX(7deg) rotateY(-13deg) rotateZ(-3deg); }
+/* 1. app: a flat 2D phone, no hands */
+body[data-mode="app"] #rig { transform: none; }
+body[data-mode="app"] #hold, body[data-mode="app"] #thumb, body[data-mode="app"] #thumbL, body[data-mode="app"] .ph-side, body[data-mode="app"] .ph-back { display: none; }
+body[data-mode="app"] #world { filter: blur(9px) brightness(.55); transform: scale(1.2); }
 
 /* 2. room cutscene: see yourself from behind */
 body[data-mode="room"] #guy, body[data-mode="room"] #chair { opacity: 1; }
@@ -121,19 +110,23 @@ body.zoomin #world { transform-origin: 340px 470px; transform: scale(3.2); opaci
 body.zoomin #rig { transition: none; }
 
 /* 3. texting: phone front-on (like a product shot), your thumb taps as you type */
-body[data-mode="text"] #stage { background: radial-gradient(circle at 50% 30%, #8cc4fb, #4f9ef0 70%); }
-body[data-mode="text"] #world { opacity: 0; }
-body[data-mode="text"] #rig { transform: translateY(8px) rotateX(9deg) scale(.97); }
-body[data-mode="text"] .hand-thumb, body[data-mode="text"] .hand-finger.f1 { opacity: 0; }
-body[data-mode="text"] .hand-palm { transform: translateZ(-16px) rotate(4deg) translate(30px, 40px); }
-body[data-mode="text"] #thumb { opacity: 1; }
+/* first person, lying in bed: phone tilted toward you, two hands, thumbs tap as you type */
+body[data-mode="text"] #world { filter: blur(10px) brightness(.4) saturate(1.2); transform: scale(1.4); transform-origin: 70% 40%; }
+body[data-mode="text"] #rig { transform: translateY(26px) rotateX(20deg) scale(.93); }
+body[data-mode="text"] .hand-thumb, body[data-mode="text"] .hand-finger { opacity: 0; }
+body[data-mode="text"] .hand-palm { transform: translateZ(-18px) rotate(-8deg) translate(-10px, 70px); }
+body[data-mode="text"] .rpalm { opacity: 1; }
+body[data-mode="text"] #thumb, body[data-mode="text"] #thumbL { opacity: 1; }
 
 /* 4. meet: dreamy cafe, phone becomes a soft dialogue panel */
 body[data-mode="meet"] #room { opacity: 0; }
 body[data-mode="meet"] #cafe, body[data-mode="meet"] #cafe3d { opacity: 1; }
-body[data-mode="meet"] #rig { left: 10px; top: 318px; width: 400px; height: 392px; transform: none; }
+body[data-mode="meet"] #rig { left: 8px; top: 438px; width: 404px; height: 274px; transform: none; }
 body[data-mode="meet"] #phone3d { background: transparent; box-shadow: none; border-radius: 22px; }
-body[data-mode="meet"] .ph-back, body[data-mode="meet"] .ph-side, body[data-mode="meet"] .ph-btn, body[data-mode="meet"] #hold, body[data-mode="meet"] #thumb, body[data-mode="meet"] #status { display: none; }
+body[data-mode="meet"] .ph-back, body[data-mode="meet"] .ph-side, body[data-mode="meet"] .ph-btn, body[data-mode="meet"] #hold, body[data-mode="meet"] #thumb, body[data-mode="meet"] #thumbL, body[data-mode="meet"] #status, body[data-mode="meet"] #logo, body[data-mode="meet"] #tools { display: none; }
+body[data-mode="meet"] #appbar { padding: 4px 12px 2px; justify-content: center; } body[data-mode="meet"] #lives { font-size: 14px; }
+body[data-mode="meet"] #bar { background: transparent; border: 0; }
+body[data-mode="meet"] .scene { display: none; } body[data-mode="meet"] .choices { max-height: 58%; }
 body[data-mode="meet"] #phone { inset: 0; border-radius: 22px !important; background: rgba(255,255,255,.88) !important; backdrop-filter: blur(10px); box-shadow: 0 10px 40px rgba(200,90,120,.3) !important; }
 
 body[data-mode="meet"][data-stage="decide"] #rig { top: 10px; height: 700px; }
@@ -226,3 +219,68 @@ body[data-mode="meet"][data-stage="decide"] #phone { background: #0b090d !import
 .cardimg { width: 100%; display: block; }
 .facecrop { position: relative; overflow: hidden; }
 .facecrop img { position: absolute; left: 50%; top: 50%; max-width: none; display: block; }
+
+/* ── second hand + left thumb (texting) ── */
+.rpalm { position: absolute; right: -90px; top: 470px; width: 260px; height: 360px; border-radius: 44% 48% 30% 30%; transform: translateZ(-18px) rotate(10deg);
+  background: linear-gradient(260deg, #f6d2b6, #e9b593 60%, #d99f7d); box-shadow: 0 10px 40px rgba(0,0,0,.35); opacity: 0; transition: opacity .6s; }
+#thumbL { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; opacity: 0; transition: opacity .6s; }
+#thumbL::before { content: ""; position: absolute; left: -102px; bottom: -190px; width: 64px; height: 240px; border-radius: 32px 32px 26px 26px;
+  transform-origin: 50% 100%; transform: translateZ(14px) rotate(38deg); background: linear-gradient(260deg, #f6d2b6, #e9b593 60%, #d99f7d);
+  box-shadow: inset 8px -6px 14px rgba(150,80,50,.25), 0 8px 18px rgba(0,0,0,.3); }
+#thumbL.tap::before { animation: thumbtapL .26s ease-in-out; }
+@keyframes thumbtapL { 0% { transform: translateZ(14px) rotate(38deg); } 45% { transform: translateZ(20px) rotate(58deg) translateY(-70px); } 100% { transform: translateZ(14px) rotate(38deg); } }
+
+/* ── first-person date ── */
+body[data-mode="meet"] #cafe svg { filter: blur(2.5px) saturate(1.1); transform: scale(1.06); }
+#cafe3d .cam { position: absolute; inset: 0; animation: camsway 10s ease-in-out infinite; }
+@keyframes camsway { 0%, 100% { transform: translate(-5px, 0) rotate(-.4deg); } 50% { transform: translate(5px, -3px) rotate(.4deg); } }
+#herBody { position: absolute; left: 50%; top: 4px; width: 290px; height: 372px; margin-left: -145px; transform-origin: 50% 100%;
+  animation: herbreath 4.2s ease-in-out infinite; }
+#herBody .her-img { position: absolute; inset: 0; -webkit-mask-image: radial-gradient(ellipse 50% 56% at 50% 46%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 50% 56% at 50% 46%, #000 58%, transparent 100%); }
+#herBody .her-light { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, rgba(255,240,200,.28) 70%, transparent 90%); mix-blend-mode: screen; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 50% 56% at 50% 46%, #000 50%, transparent 100%); mask-image: radial-gradient(ellipse 50% 56% at 50% 46%, #000 50%, transparent 100%); }
+@keyframes herbreath { 0%, 100% { transform: translate(0, 0) scale(1) rotate(-.6deg); } 50% { transform: translate(2px, -2px) scale(1.014, 1.02) rotate(.6deg); } }
+.table3d { position: absolute; left: -70px; right: -70px; top: 268px; height: 300px; perspective: 520px; perspective-origin: 50% -60px; }
+.ttop { position: absolute; left: 0; right: 0; top: 0; height: 520px; transform-origin: 50% 0; transform: rotateX(64deg);
+  background: repeating-linear-gradient(90deg, rgba(120,70,40,.12) 0 2px, transparent 2px 120px), linear-gradient(180deg, #d9a77a, #c48a5e 55%, #a86e45);
+  border-top: 6px solid #e8c29c; box-shadow: inset 0 40px 60px rgba(255,230,190,.35), inset 0 -80px 80px rgba(60,25,10,.35); border-radius: 6px; }
+.tshadow { position: absolute; left: 50%; top: 2px; width: 220px; height: 26px; margin-left: -110px; background: radial-gradient(ellipse, rgba(70,30,20,.45), transparent 70%); }
+.cup { position: absolute; border-radius: 0 0 46% 46% / 0 0 34% 34%; background: linear-gradient(90deg, #cfc6c0, #fff 30%, #f4efec 55%, #b9aea8); }
+.cup::after { content: ""; position: absolute; top: 18%; right: -34%; width: 42%; height: 46%; border: 4px solid #e8e1dd; border-left: 0; border-radius: 0 50% 50% 0; }
+.cup .rim { position: absolute; left: 0; right: 0; top: -12%; height: 26%; border-radius: 50%; background: radial-gradient(ellipse at 50% 55%, #6b3a1f 0 52%, #f7f2ee 56%); box-shadow: inset 0 -2px 0 #d8cfc9; }
+.cup .steam { left: 30%; top: -60%; transform: none; }
+.cup.far { left: 118px; top: 262px; width: 30px; height: 28px; filter: blur(.3px); }
+.cup.near { left: 286px; top: 336px; width: 66px; height: 62px; box-shadow: 0 14px 12px -6px rgba(60,25,10,.45); }
+.plate { position: absolute; left: 178px; top: 286px; width: 66px; height: 18px; border-radius: 50%; background: radial-gradient(ellipse, #fff 55%, #e7ddd8 70%); box-shadow: 0 4px 6px rgba(60,25,10,.3); }
+.cake2 { position: absolute; left: 17px; top: -14px; width: 32px; height: 22px; border-radius: 4px 4px 6px 6px; background: linear-gradient(180deg, #ff9ab3 0 28%, #fff3d6 28% 46%, #f6c58f 46% 70%, #fff3d6 70%); box-shadow: inset -6px 0 8px rgba(0,0,0,.12); }
+.cake2::before { content: ""; position: absolute; left: 11px; top: -8px; width: 10px; height: 10px; border-radius: 50%; background: #e0213f; box-shadow: inset -2px -2px 0 rgba(0,0,0,.2); }
+.myarm { position: absolute; bottom: -60px; width: 100px; height: 430px; transform-origin: 50% 100%; }
+.myarm.l { left: 22px; transform: rotate(9deg); } .myarm.r { right: 26px; transform: rotate(-9deg); }
+.myarm .sleeve { position: absolute; left: 0; right: 0; bottom: 0; height: 330px; border-radius: 40px 40px 0 0; background: linear-gradient(90deg, #2c3560, #46538a 45%, #2c3560); box-shadow: inset 0 14px 0 -6px #56639c; }
+.myarm .hand { position: absolute; left: 10px; right: 10px; top: 18px; height: 106px; border-radius: 40% 40% 30% 30%; background: linear-gradient(90deg, #d99f7d, #f2c7a6 45%, #e2ab88);
+  box-shadow: inset 0 -10px 14px rgba(150,80,50,.25), 0 8px 10px rgba(60,25,10,.35); }
+.myarm .hand::before { content: ""; position: absolute; left: 10px; right: 10px; top: 0; height: 40px; border-radius: 30px 30px 0 0;
+  background: repeating-linear-gradient(90deg, transparent 0 13px, rgba(150,80,50,.35) 13px 15px); }
+.myarm.l .hand { animation: tap 3.4s ease-in-out infinite; }
+@keyframes tap { 0%, 80%, 100% { transform: translateY(0); } 85% { transform: translateY(-4px); } 90% { transform: translateY(0); } }
+#placeTag { position: absolute; left: 12px; top: 12px; background: rgba(255,255,255,.75); backdrop-filter: blur(6px); border-radius: 12px; padding: 6px 10px; font-size: 12px; line-height: 1.3; color: #6a3346; box-shadow: 0 4px 14px rgba(200,90,120,.25); }
+#placeTag b { display: block; font-size: 13px; } #placeTag span { opacity: .75; }
+.steam { position: absolute; width: 12px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.75); filter: blur(4px); animation: steam 2.6s ease-in infinite; }
+.steam.s2 { left: 55% !important; animation-delay: 1.2s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-30px) scale(1.4); } }
+
+/* art-style hands (texting only) */
+.hand-palm, .hand-thumb, .hand-finger, .rpalm, #thumb::before, #thumbL::before { display: none !important; }
+#hold { opacity: 0; transition: opacity .6s; }
+body[data-mode="text"] #hold { opacity: 1; }
+.palm { position: absolute; top: 452px; width: 250px; height: 365px; transform-style: preserve-3d; }
+.palm svg, #thumb svg, #thumbL svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 14px rgba(0,0,0,.35)); }
+.palm.l { left: -150px; transform: translateZ(-16px) rotate(-6deg); }
+.palm.r { right: -150px; transform: translateZ(-16px) scaleX(-1) rotate(-6deg); }
+#thumb, #thumbL { inset: auto; width: 104px; height: 236px; bottom: -172px; transform-origin: 50% 100%; transition: opacity .6s; }
+#thumbL { left: -34px; transform: translateZ(16px) rotate(32deg); }
+#thumb { right: -34px; transform: translateZ(16px) scaleX(-1) rotate(32deg); }
+#thumbL.tap { animation: tapL .26s ease-in-out; } #thumb.tap { animation: tapR .26s ease-in-out; }
+@keyframes tapL { 0%, 100% { transform: translateZ(16px) rotate(32deg); } 45% { transform: translateZ(22px) rotate(46deg) translateY(-46px); } }
+@keyframes tapR { 0%, 100% { transform: translateZ(16px) scaleX(-1) rotate(32deg); } 45% { transform: translateZ(22px) scaleX(-1) rotate(46deg) translateY(-46px); } }
+body[data-mode="text"] #rig { transform: translateY(18px) rotateX(18deg) scale(.9); }

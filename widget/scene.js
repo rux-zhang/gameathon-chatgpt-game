@@ -75,10 +75,27 @@
   </svg>`;
 
   // ── hands ──
-  const HAND_HOLD = `
-    <div class="hand-palm"></div>
-    <div class="hand-thumb"></div>
-    <div class="hand-finger f1"></div><div class="hand-finger f2"></div><div class="hand-finger f3"></div><div class="hand-finger f4"></div>`;
+  // Hands drawn to match the girls' art: dark line art, soft cel shading, nails, knuckle creases.
+  const INK = "#4a2618", SK = "#f2c4a2", SK_S = "#d89a78", SK_H = "#fde3cf", NAIL = "#f9d9cf", SLEEVE = "#3e4a7a", SLEEVE_S = "#2c3560";
+  const PALM = `<svg class="palm-svg" viewBox="0 0 260 380" xmlns="http://www.w3.org/2000/svg">
+    <path d="M70 380 L58 300 Q60 280 82 272 L196 262 Q214 266 214 290 L222 380Z" fill="${SLEEVE}" stroke="${INK}" stroke-width="3"/>
+    <path d="M70 296 Q140 282 214 288 L214 306 Q140 300 66 314Z" fill="${SLEEVE_S}" stroke="${INK}" stroke-width="2.5"/>
+    <path d="M84 278 C70 220 74 160 104 112 C126 76 160 54 196 50 C224 48 246 70 244 104 C242 150 232 196 214 238 C204 258 196 268 190 276Z" fill="${SK}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M196 50 C224 48 246 70 244 104 C242 150 232 196 214 238 C204 258 196 268 190 276 C200 230 212 176 210 128 C208 96 200 70 196 50Z" fill="${SK_S}"/>
+    <path d="M112 122 C128 98 150 82 174 76" stroke="${SK_H}" stroke-width="9" stroke-linecap="round" fill="none" opacity=".8"/>
+    <path d="M196 50 C204 30 214 12 230 8 C246 6 254 20 250 36 C246 52 236 64 226 72" fill="${SK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M232 12 C242 10 250 18 247 30 C244 40 234 42 229 34 C225 26 226 16 232 12Z" fill="${NAIL}" stroke="${INK}" stroke-width="2"/>
+    <path d="M150 196 Q170 206 190 198" stroke="${INK}" stroke-width="2" fill="none" opacity=".45"/><path d="M130 236 Q160 246 186 238" stroke="${INK}" stroke-width="2" fill="none" opacity=".35"/>
+  </svg>`;
+  const THUMB = `<svg class="thumb-svg" viewBox="0 0 120 270" xmlns="http://www.w3.org/2000/svg">
+    <path d="M30 270 C14 214 10 150 20 98 C28 56 42 22 64 12 C86 4 104 18 104 44 C104 86 94 128 88 168 C83 208 82 238 86 270Z" fill="${SK}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M104 44 C104 86 94 128 88 168 C83 208 82 238 86 270 L70 270 C70 230 76 190 84 150 C92 110 98 72 96 40Z" fill="${SK_S}"/>
+    <path d="M36 110 C40 80 50 54 62 40" stroke="${SK_H}" stroke-width="8" stroke-linecap="round" fill="none" opacity=".85"/>
+    <path d="M60 22 C74 14 94 20 96 38 C98 54 86 62 72 60 C58 58 50 32 60 22Z" fill="${NAIL}" stroke="${INK}" stroke-width="2.4"/>
+    <path d="M64 26 C72 22 82 24 86 30" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>
+    <path d="M30 128 Q52 138 80 130" stroke="${INK}" stroke-width="2.2" fill="none" opacity=".5"/><path d="M34 140 Q54 146 76 140" stroke="${INK}" stroke-width="1.6" fill="none" opacity=".35"/>
+  </svg>`;
+  const HAND_HOLD = `<div class="palm l">${PALM}</div><div class="palm r">${PALM}</div>`;
 
   const Scene = {
     mode: "hand",
@@ -87,21 +104,23 @@
       stage.insertBefore(h(`<div id="world">
           <div id="room" class="backdrop">${ROOM_SVG}</div>
           <div id="cafe" class="backdrop">${CAFE_SVG}</div>
-          <div id="cafe3d">
-            <div id="herCard"></div>
-            <div class="tbl">${box("top", 340, 16, 170, { front: "#fff", top: "#fdf7f2", side: "#efe4dc", bottom: "#e9dcd2" })}
-              <div class="mug m1">${box("", 30, 34, 30, { front: "#fff", side: "#f1e9e4", top: "#7a4a2a" })}<i class="steam"></i><i class="steam s2"></i></div>
-              <div class="mug m2">${box("", 30, 34, 30, { front: "#ffd0dc", side: "#f3b9c8", top: "#c98a5a" })}<i class="steam"></i></div>
-              <div class="cake">${box("", 40, 18, 28, { front: "#fff3d6", side: "#f5dfb2", top: "#ff8fab" })}</div>
-            </div>
-          </div>
+          <div id="cafe3d"><div class="cam">
+            <div id="herBody"><div class="her-img"></div><i class="her-light"></i></div>
+            <div class="table3d"><div class="ttop"></div><i class="tshadow"></i></div>
+            <div class="plate"><i class="cake2"></i></div>
+            <div class="cup far"><i class="rim"></i><i class="steam"></i></div>
+            <div class="myarm l"><i class="sleeve"></i><i class="hand"></i></div>
+            <div class="cup near"><i class="rim"></i><i class="steam"></i><i class="steam s2"></i></div>
+            <div class="myarm r"><i class="sleeve"></i><i class="hand"></i></div>
+            <div id="placeTag"></div>
+          </div></div>
           ${guyHTML()}
           <div id="chair"></div>
         </div>`), stage.firstChild);
       const rig = $("#rig");
-      rig.insertAdjacentHTML("beforeend", `<div id="hold">${HAND_HOLD}</div><div id="thumb"></div>`);
+      rig.insertAdjacentHTML("beforeend", `<div id="hold">${HAND_HOLD}</div><div id="thumbL">${THUMB}</div><div id="thumb">${THUMB}</div>`);
       stage.insertAdjacentHTML("beforeend", `<div id="subs"></div><div id="flashw"></div><button id="skipcut" class="hidden">skip ›</button>`);
-      this.set("hand");
+      this.set("app");
       const g = $("#guy"); g.className = "sit noanim";
     },
     set(mode) {
@@ -111,7 +130,8 @@
     // first-person thumb tap while typing
     tap() {
       if (this.mode !== "text") return;
-      const t = $("#thumb"); t.classList.remove("tap"); void t.offsetWidth; t.classList.add("tap");
+      this._side = !this._side;
+      const t = $(this._side ? "#thumb" : "#thumbL"); t.classList.remove("tap"); void t.offsetWidth; t.classList.add("tap");
     },
     subtitle(text, ms = 2200) {
       const s = $("#subs"); s.textContent = text; s.classList.add("show");
@@ -145,7 +165,8 @@
     // Stage 2 → 3: dreamy fade into the cafe
     async cafeCut(place, time, herAvatar, eerie) {
       const fw = $("#flashw"); fw.className = "on"; await sleep(700);
-      $("#herCard").innerHTML = herAvatar;
+      $("#herBody .her-img").innerHTML = herAvatar;
+      $("#placeTag").innerHTML = `<b>${place}</b><span>${time}</span>`;
       const s1 = document.getElementById("sign1"), s2 = document.getElementById("sign2");
       if (s1) s1.textContent = place.length > 22 ? place.slice(0, 21) + "…" : place;
       if (s2) s2.textContent = "♡ " + time.split("·").pop().trim() + " ♡";
@@ -158,14 +179,15 @@
     async kiss(o) {
       const { d, photo, human, playerName, sfx } = o;
       const st = $("#stage");
-      const F = d.face, [e1, e2] = F.eyes, m = F.mouth;
+      const F = d.face, [e1r, e2r] = F.eyes, mr = F.mouth, PX = photo.x0, PY = photo.y0;
+      const e1 = [e1r[0] - PX, e1r[1] - PY], e2 = [e2r[0] - PX, e2r[1] - PY], m = [mr[0] - PX, mr[1] - PY];
       const ed = Math.hypot(e2[0] - e1[0], e2[1] - e1[1]), f = 150 / ed;
       const cx = (e1[0] + e2[0] + m[0]) / 3, cy = (e1[1] + e2[1] + m[1]) / 3, CX = 210, CY = 330;
       const P = (x, y) => [CX + (x - cx) * f, CY + (y - cy) * f];
       const [E1x, E1y] = P(...e1), [E2x, E2y] = P(...e2), [Mx, My] = P(...m);
       const k = h(`<div id="kiss">
         <div class="kcam" style="transform-origin:${Mx}px ${My}px">
-          <img class="kimg" src="${photo}" style="left:${CX - cx * f}px;top:${CY - cy * f}px;width:${1024 * f}px" alt="">
+          <img class="kimg" src="${photo.src}" style="left:${CX - cx * f}px;top:${CY - cy * f}px;width:${photo.w * f}px" alt="">
           <div class="kmon">
             <i class="keye" style="left:${E1x}px;top:${E1y}px"></i><i class="keye" style="left:${E2x}px;top:${E2y}px"></i>
             <svg class="kmaw" style="left:${Mx - 95}px;top:${My - 70}px" viewBox="0 0 190 170"><path d="M10 40 Q95 -10 180 40 Q190 120 95 168 Q0 120 10 40Z" fill="#0a0003"/>
@@ -204,7 +226,7 @@
         sfx.play("paper");
         show(`<div class="paper"><div class="mast">THE DAILY HERALD</div><div class="date">${new Date().toDateString().toUpperCase()} · LATE EDITION · 50¢</div>
           <h1>LOCAL STUDENT MISSING AFTER MYSTERIOUS DATE</h1>
-          <div class="cols"><img src="${photo}" alt=""><p><b>${playerName}</b>, a local student, was last seen on a first date at <b>${d.meet.place}</b> with a woman who called herself "<b>${d.name}</b>". Police say her dating profile no longer exists. Friends describe ${playerName} as "a hopeless romantic" and "honestly kind of asking for it". The investigation continues.</p></div>
+          <div class="cols"><img src="${photo.src}" alt=""><p><b>${playerName}</b>, a local student, was last seen on a first date at <b>${d.meet.place}</b> with a woman who called herself "<b>${d.name}</b>". Police say her dating profile no longer exists. Friends describe ${playerName} as "a hopeless romantic" and "honestly kind of asking for it". The investigation continues.</p></div>
           <div class="lines"><i></i><i></i><i></i><i></i></div></div>`, "dark news");
         await wait(4200);
       } else {

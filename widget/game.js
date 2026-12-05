@@ -104,13 +104,14 @@
 
   // ─────────────── portraits (hand-coded SVG) ───────────────
   function avatar(d, variant = "face") {
-    const src = (window.PHOTOS || {})[d.id] || "";
-    if (variant === "card") return `<img class="cardimg" src="${src}" alt="${esc(d.name)}'s profile card" draggable="false">`;
+    const P = (window.PHOTOS || {})[d.id] || { src: "", x0: 0, y0: 0, w: 1024, h: 1536 };
+    if (variant === "card") return `<img class="cardimg" src="${P.src}" alt="${esc(d.name)}" draggable="false">`;
     const [e1, e2] = d.face.eyes, m = d.face.mouth;
     const ed = Math.hypot(e2[0] - e1[0], e2[1] - e1[1]);
-    const cx = (e1[0] + e2[0] + m[0]) / 3, cy = (e1[1] + e2[1] + m[1]) / 3;
-    const w = (1024 * 0.36 / ed) * 100; // eye distance ≈ 36% of the frame width
-    return `<div class="facecrop" style="width:100%;height:100%"><img src="${src}" alt="${esc(d.name)}" draggable="false" style="width:${w.toFixed(1)}%;transform:translate(-${(cx / 1024 * 100).toFixed(2)}%,-${(cy / 1536 * 100).toFixed(2)}%)"></div>`;
+    const bust = variant === "bust";
+    const cx = (e1[0] + e2[0] + m[0]) / 3 - P.x0, cy = (e1[1] + e2[1] + m[1]) / 3 - P.y0 + (bust ? ed * 0.75 : 0);
+    const w = (P.w * (bust ? 0.2 : 0.36) / ed) * 100; // eye distance as a share of the frame width
+    return `<div class="facecrop" style="width:100%;height:100%"><img src="${P.src}" alt="${esc(d.name)}" draggable="false" style="width:${w.toFixed(1)}%;transform:translate(-${(cx / P.w * 100).toFixed(2)}%,-${(cy / P.h * 100).toFixed(2)}%)"></div>`;
   }
 
   // ─────────────── header ───────────────
@@ -143,7 +144,7 @@
   const SNACKS = ["pancakes", "spicy ramen", "gas station sushi", "cold pizza"];
   const TRAITS = ["I reply to texts 3 days late", "I talk to my plants", "I've never finished a TV show", "I laugh at my own jokes first"];
   function renderIntro() {
-    S.stage = "intro"; Scene.set("hand"); Scene.leaveCafe(); atmosphere(null); renderLives();
+    S.stage = "intro"; Scene.set("app"); Scene.leaveCafe(); atmosphere(null); renderLives();
     setScreen(`<div class="scroll"><div class="intro">
       <h1>Find your <em>forever</em> person. #wifedat?</h1>
       <p>#wifedat? matches you with real singles near you. Probably real. Set up your profile, then start swiping.</p>
@@ -170,16 +171,18 @@
   }
 
   function profileHTML(d) {
-    return `<div class="sect">${d.prompts.map((p) => `<div class="prompt"><h5>${esc(p.q)}</h5><p>${esc(t(p.a))}</p></div>`).join("")}</div>
+    return `<div class="sect"><h4>About ${esc(d.name)}</h4><p>${esc(t(d.bio))}</p></div>
+      <div class="sect">${d.prompts.map((p) => `<div class="prompt"><h5>${esc(p.q)}</h5><p>${esc(t(p.a))}</p></div>`).join("")}</div>
       <div class="sect"><h4>Photos</h4><ul class="photos">${d.photos.map((p) => `<li>${esc(t(p))}</li>`).join("")}</ul></div>
       <div class="sect"><p class="meta">💼 ${esc(t(d.job))} · 📍 ${esc(d.distance)}</p><p class="meta ${/tomorrow|3:33/.test(d.lastActive) ? "weird" : ""}">● ${esc(d.lastActive)}</p></div>`;
   }
 
   // STAGE 1: SWIPE
   function renderSwipe() {
-    const d = cur(); S.stage = "swipe"; Scene.set("hand"); Scene.leaveCafe(); atmosphere(d);
+    const d = cur(); S.stage = "swipe"; Scene.set("app"); Scene.leaveCafe(); atmosphere(d);
     setScreen(`<div class="deck"><div class="card" id="card">
-        <div class="pic" id="pic">${avatar(d, "card")}<div class="stamp yes">DATE</div><div class="stamp no">SKIP</div></div>
+        <div class="pic" id="pic">${avatar(d, "card")}<div class="stamp yes">DATE</div><div class="stamp no">SKIP</div>
+          <div class="name"><b>${esc(d.name)}</b> <span>${d.age}</span><small>📍 ${esc(d.distance)} · ${esc(d.lastActive)}</small></div></div>
         ${profileHTML(d)}
         <p class="hint">Scroll to read her profile · drag the photo ← skip / date →</p>
       </div></div>
@@ -428,7 +431,7 @@
   }
 
   function renderWin(d) {
-    S.stage = "end"; Scene.set("hand"); Scene.leaveCafe(); atmosphere(null); Sfx.heart(false); Sfx.play("win");
+    S.stage = "end"; Scene.set("app"); Scene.leaveCafe(); atmosphere(null); Sfx.heart(false); Sfx.play("win");
     setScreen(`<div class="scroll end win"><div class="end win">
       <p class="muted" style="font-size:12px;letter-spacing:1px;text-transform:uppercase">💍 It's a match. Forever.</p>
       <div class="portrait">${avatar(d)}</div>
@@ -438,7 +441,7 @@
     $("#again").onclick = () => Game.newRun();
   }
   function renderEaten(d) {
-    S.stage = "end"; Scene.set("hand"); Scene.leaveCafe(); atmosphere(null);
+    S.stage = "end"; Scene.set("app"); Scene.leaveCafe(); atmosphere(null);
     setScreen(`<div class="scroll end dead" style="background:#0c0a0e"><div class="end dead">
       <p style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#7a6f80">Last seen: with ${esc(d.name)}</p>
       <h2>${esc(d.lose.title)}</h2>
@@ -448,7 +451,7 @@
     $("#again").onclick = () => Game.newRun();
   }
   function renderAlone() {
-    S.stage = "end"; Scene.set("hand"); Scene.leaveCafe(); atmosphere(null); Sfx.heart(false); Sfx.play("lose");
+    S.stage = "end"; Scene.set("app"); Scene.leaveCafe(); atmosphere(null); Sfx.heart(false); Sfx.play("lose");
     setScreen(`<div class="scroll"><div class="end">
       <h2>Out of lives. Single forever.</h2>
       <p>You walked away from everyone. Some of them would have eaten you. Some of them really, really wouldn't have.</p>
@@ -508,7 +511,7 @@
     async toMeet() {
       if (S.stage !== "text" || S.busy || S.askedCount < 1) return;
       const d = cur(); S.stage = "cut"; atmosphere(d);
-      await Scene.cafeCut(d.meet.place, d.meet.time, avatar(d), d.meet.glitch);
+      await Scene.cafeCut(d.meet.place, d.meet.time, avatar(d, "bust"), d.meet.glitch);
       renderMeet();
     },
     async act(id) {
