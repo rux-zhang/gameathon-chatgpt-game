@@ -1,4 +1,4 @@
-# #wifedat? 💘🩸
+# #wifedat? 
 
 *A horror-comedy dating app that lives inside ChatGPT.*
 
